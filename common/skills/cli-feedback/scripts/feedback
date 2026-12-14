@@ -36,33 +36,36 @@ record_feedback() {
     [ -n "$feedback" ] || fail "Feedback is empty."
 
     target=$(CLI_FEEDBACK_NAME="$name" awk -F, '
-        NR > 1 && NF == 3 &&
-        ("x" $1) == ("x" ENVIRON["CLI_FEEDBACK_NAME"]) {
+        NR > 1 && NF == 3 && ("x" $1) == ("x" ENVIRON["CLI_FEEDBACK_NAME"]) {
             sub(/\r$/, "", $3)
             printf "%s,%s\n", $2, $3
             exit
         }
     ' "$targets") || fail "Cannot read target registry."
-
-    [ -n "$target" ] || fail "Unknown CLI: $name"
+    if [ -z "$target" ]; then
+        printf 'Error: Unknown CLI: %s\n' "$name" >&2
+        awk -F, '
+            NR > 1 && NF == 3 && $1 != "" {
+                printf "%s%s", (n++ ? ", " : "Available CLIs: "), $1
+            }
+            END {
+                if (n) printf "\n"
+                else print "Available CLIs: (none)"
+            }
+        ' "$targets" >&2
+        exit 1
+    fi
 
     repository=${target%,*}
     number=${target##*,}
 
     case "$repository" in
-        */*/*|/*|*/|*' '*)
-            fail "Invalid repository for $name."
-            ;;
+        */*/*|/*|*/|*' '*) fail "Invalid repository for $name." ;;
         */*) ;;
-        *)
-            fail "Invalid repository for $name."
-            ;;
+        *) fail "Invalid repository for $name." ;;
     esac
-
     case "$number" in
-        ''|0*|*[!0-9]*)
-            fail "Invalid Discussion number for $name."
-            ;;
+        ''|0*|*[!0-9]*) fail "Invalid Discussion number for $name." ;;
     esac
 
     owner=${repository%%/*}
@@ -85,9 +88,7 @@ record_feedback() {
 
     comment_id=$(gh api graphql --hostname github.com \
         -f query='mutation($id: ID!, $body: String!) {
-            addDiscussionComment(
-                input: {discussionId: $id, body: $body}
-            ) {
+            addDiscussionComment(input: {discussionId: $id, body: $body}) {
                 comment { id }
             }
         }' \
@@ -96,14 +97,11 @@ record_feedback() {
         --jq '.data.addDiscussionComment.comment.id // empty') ||
         fail "Could not confirm feedback submission."
 
-    [ -n "$comment_id" ] ||
-        fail "Could not confirm feedback submission."
-
+    [ -n "$comment_id" ] || fail "Could not confirm feedback submission."
     printf '%s\n' 'Recorded.'
 }
 
-# Resolve the registry relative to this script,
-# not the working directory.
+# Resolve the registry relative to this script, not the working directory.
 targets=$(dirname "$0")/../targets.csv
 
 case "${1-}" in
@@ -111,13 +109,11 @@ case "${1-}" in
         usage
         ;;
     list)
-        [ "$#" -eq 1 ] ||
-            fail "Usage: feedback.sh list"
+        [ "$#" -eq 1 ] || fail "Usage: feedback.sh list"
         list_targets
         ;;
     record)
-        [ "$#" -eq 3 ] ||
-            fail "Usage: feedback.sh record <name> <feedback>"
+        [ "$#" -eq 3 ] || fail "Usage: feedback.sh record <name> <feedback>"
         record_feedback "$2" "$3"
         ;;
     '')
