@@ -12,9 +12,9 @@ Record concrete observations that may help improve a CLI, including useful behav
 
 Use the bundled script:
 
-- `scripts/feedback list`
-- `scripts/feedback record <cli target> "<text>"`
+- `sh scripts/feedback list`
+- `sh scripts/feedback record <cli target> "<text>"`
 
 Recording is optional and secondary to the primary task.
 
-Example: `scripts/feedback record git-kura "削除完了を確認するために追加操作が必要だった。"`
+Example: `sh scripts/feedback record git-kura "削除完了を確認するために追加操作が必要だった。"`
