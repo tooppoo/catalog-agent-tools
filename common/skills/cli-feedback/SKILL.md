@@ -17,4 +17,4 @@ Use the bundled script:
 
 Recording is optional and secondary to the primary task.
 
-Example: `feedback.sh record git-kura "削除完了を確認するために追加操作が必要だった。"`
+Example: `scripts/feedback record git-kura "削除完了を確認するために追加操作が必要だった。"`
