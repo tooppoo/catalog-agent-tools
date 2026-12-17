@@ -1,6 +1,7 @@
 // Copy to a project's enozunu.kdl and select only the artifacts needed.
 // Commit the project's enozunu.lock.json after resolving sources.
-// No consumer is enabled by default. Unselected sources are not materialized.
+// Claude and Codex share the default Skill selection below. Adapt it per project.
+// Unselected sources are not materialized.
 // The pstack principles are explicit opt-ins; coupled workflows (no-prose,
 // no-comments, interrogate, formal-verification creation/maintenance, poteto-mode)
 // should use the upstream plugin or a verified dependency-complete setup.
@@ -161,19 +162,8 @@ enozunu config-version=1 {
       }
     }
 
-    agents {
-      // Claude-native Markdown; do not select this agent for Codex.
-      agent "slidev-design-reviewer" {
-        git {
-          url "https://github.com/tooppoo/catalog-agent-tools"
-          branch "main"
-          path "presentation/agents/slidev-design-reviewer.md"
-        }
-      }
-    }
-
-    // Optional root instructions. Selecting a consumer with this declaration
-    // transfers ownership of its root instruction file to enozunu.
+    // Root instructions are enabled for the consumers below. This transfers
+    // ownership of their root instruction files to enozunu.
     // Merge existing project-specific instructions into a base first.
     instructions {
       claude {
@@ -189,25 +179,25 @@ enozunu config-version=1 {
     }
   }
 
-  // Example only: uncomment and adapt to the project. If managing root
-  // instructions separately, remove provider.instructions and the when rules.
-  // consumer {
-  //   claude {
-  //     use-skills "grilling" {
-  //       when "resolving requirements or consequential design decisions with the user"
-  //     }
-  //     use-skills "cli-design" {
-  //       when "designing or reviewing a CLI"
-  //     }
-  //     use-skills "property-based-testing" {
-  //       when "designing or reviewing property-based tests"
-  //     }
-  //     use-skills "reportage" {
-  //       when "authoring or validating reportage scenarios"
-  //     }
-  //   }
-  //   codex {
-  //     use-same-skills "claude"
-  //   }
-  // }
+  // Default selection: adapt to the project. If managing root instructions
+  // separately, remove provider.instructions and the when rules.
+  consumer {
+    claude {
+      use-skills "grilling" {
+        when "resolving requirements or consequential design decisions with the user"
+      }
+      use-skills "cli-design" {
+        when "designing or reviewing a CLI"
+      }
+      use-skills "property-based-testing" {
+        when "designing or reviewing property-based tests"
+      }
+      use-skills "reportage" {
+        when "authoring or validating reportage scenarios"
+      }
+    }
+    codex {
+      use-same-skills "claude"
+    }
+  }
 }
