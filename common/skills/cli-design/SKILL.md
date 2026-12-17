@@ -1,13 +1,13 @@
 ---
-name: cli-output-design
-description: Designs and reviews CLI output contracts that are concise for humans, structured for AI and automation, diagnosable on failure, safe around file mutations, and resistant to sensitive-data leakage.
+name: cli-design
+description: Designs and reviews self-describing CLI command contracts, help, structured results, errors, side effects, and machine-readable verification for humans and AI.
 ---
 
-# CLI Output Design Skill
+# CLI Design Skill
 
 ## Purpose
 
-Use this skill to design, review, or revise command-line interface output.
+Use this skill to design, review, or revise command-line interfaces and their output contracts.
 
 The goal is not to maximize the amount of output. The goal is to make every command result:
 
@@ -17,7 +17,7 @@ The goal is not to maximize the amount of output. The goal is to make every comm
 * explicit about file-system mutations
 * safe against accidental disclosure of sensitive information
 
-This skill applies to command output, exit codes, warnings, errors, execution logs, JSON output, dry-run behavior, and file-change reporting.
+This skill applies to command discovery, help, command output, exit codes, warnings, errors, execution logs, JSON output, dry-run behavior, and file-change reporting.
 
 ## Normative Terms
 
@@ -30,7 +30,7 @@ The terms **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** expres
 ## Core Principles
 
 1. Successful output SHOULD be concise.
-2. Every command MUST support `--format json`.
+2. Every operational command MUST support `--format json` (help and version requests are exempt).
 3. Command behavior and diagnostic generation MUST NOT depend on the selected output format.
 4. Exit codes MUST identify a broad error category; using exit code `1` for every failure is not acceptable.
 5. Detailed failure causes MUST be represented by stable error codes and structured diagnostics.
@@ -41,9 +41,17 @@ The terms **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** expres
 10. File mutations SHOULD be implemented atomically where practical.
 11. Sensitive information MUST NOT be emitted unless it is safely redacted.
 
+## Self-description
+
+- Every CLI and subcommand MUST implement `--help`. Help MUST succeed without performing the command, mutating persistent state, contacting external services, or requiring credentials.
+- Help MUST explain purpose, available subcommands, arguments, options, defaults, relevant constraints and side effects. Include examples where necessary to make usage clear.
+- Generate help from the actual argument definitions where practical; do not maintain a separate hand-written command reference. Keep only non-derivable rationale or external constraints in prose.
+- The root command SHOULD expose `--version`. Where automation needs stable command or result schemas, prefer a machine-readable contract over parsing human help.
+- Test root and subcommand help, its exit status, discoverability, and absence of side effects. Help and version requests need not emit the operational JSON envelope.
+
 ## Required Output Formats
 
-Commands MAY support additional formats, but they MUST support at least:
+Operational commands MAY support additional formats, but they MUST support at least:
 
 * `--format text`, either explicitly or as the default
 * `--format json`
@@ -179,7 +187,7 @@ Read [references/sensitive-output.md](references/sensitive-output.md) for redact
 
 When designing or reviewing CLI output:
 
-1. Identify each command's normal result and side effects.
+1. Identify the smallest necessary command surface, its help, normal result, and side effects.
 2. Separate domain or application outcomes from output rendering.
 3. Define the command-specific result data.
 4. Apply the common JSON envelope.
@@ -188,8 +196,8 @@ When designing or reviewing CLI output:
 7. Define warning behavior and strict-equivalent behavior if warnings exist.
 8. Define file-change and dry-run behavior for mutating commands.
 9. Define sensitive-data boundaries and redaction rules.
-10. Define tests for text output, JSON output, streams, exit codes, mutations, and redaction.
-11. Identify durable project-wide decisions that should be recorded in an ADR or design document.
+10. Define tests for help, text output, JSON output, streams, exit codes, mutations, and redaction.
+11. Record only project-wide decisions and rationale that cannot be recovered from authoritative artifacts.
 
 ## Supporting References
 
@@ -233,4 +241,4 @@ A review SHOULD distinguish:
 
 ## Compact Rule
 
-A compliant CLI produces one format-independent structured outcome, renders it appropriately for text or JSON, categorizes failures, explains recovery, reports every file mutation, supports safe dry-run for mutating commands, and never leaks secrets.
+A compliant CLI describes its own usage through help and produces one format-independent structured operational outcome, renders it appropriately for text or JSON, categorizes failures, explains recovery, reports every file mutation, supports safe dry-run for mutating commands, and never leaks secrets.

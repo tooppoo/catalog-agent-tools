@@ -1,0 +1,213 @@
+// Copy to a project's enozunu.kdl and select only the artifacts needed.
+// Commit the project's enozunu.lock.json after resolving sources.
+// No consumer is enabled by default. Unselected sources are not materialized.
+// The pstack principles are explicit opt-ins; coupled workflows (no-prose,
+// no-comments, interrogate, formal-verification creation/maintenance, poteto-mode)
+// should use the upstream plugin or a verified dependency-complete setup.
+// The raw pstack Skill sources below are not a guarantee of host compatibility.
+enozunu config-version=1 {
+  provider {
+    skills {
+      skill "cli-design" {
+        git {
+          url "https://github.com/tooppoo/catalog-agent-tools"
+          branch "main"
+          path "common/skills/cli-design"
+        }
+      }
+
+      skill "cli-feedback" {
+        git {
+          url "https://github.com/tooppoo/catalog-agent-tools"
+          branch "main"
+          path "common/skills/cli-feedback"
+        }
+      }
+
+      skill "property-based-testing" {
+        git {
+          url "https://github.com/tooppoo/catalog-agent-tools"
+          branch "main"
+          path "common/skills/property-based-testing"
+        }
+      }
+
+      skill "reportage" {
+        git {
+          url "https://github.com/tooppoo/catalog-agent-tools"
+          branch "main"
+          path "common/skills/reportage"
+        }
+      }
+
+      skill "git-kura" {
+        git {
+          url "https://github.com/tooppoo/git-kura"
+          branch "main"
+          path ".claude/skills/git-kura"
+        }
+      }
+
+      skill "grilling" {
+        git {
+          url "https://github.com/mattpocock/skills"
+          branch "main"
+          path "skills/productivity/grilling"
+        }
+      }
+
+      skill "domain-modeling" {
+        git {
+          url "https://github.com/mattpocock/skills"
+          branch "main"
+          path "skills/engineering/domain-modeling"
+        }
+      }
+
+      skill "codebase-design" {
+        git {
+          url "https://github.com/mattpocock/skills"
+          branch "main"
+          path "skills/engineering/codebase-design"
+        }
+      }
+
+      skill "grill-with-docs" {
+        git {
+          url "https://github.com/mattpocock/skills"
+          branch "main"
+          path "skills/engineering/grill-with-docs"
+        }
+      }
+
+      skill "tdd" {
+        git {
+          url "https://github.com/mattpocock/skills"
+          branch "main"
+          path "skills/engineering/tdd"
+        }
+      }
+
+      skill "principle-laziness-protocol" {
+        git {
+          url "https://github.com/cursor/plugins"
+          branch "main"
+          path "pstack/skills/principle-laziness-protocol"
+        }
+      }
+
+      skill "principle-subtract-before-you-add" {
+        git {
+          url "https://github.com/cursor/plugins"
+          branch "main"
+          path "pstack/skills/principle-subtract-before-you-add"
+        }
+      }
+
+      skill "principle-encode-lessons-in-structure" {
+        git {
+          url "https://github.com/cursor/plugins"
+          branch "main"
+          path "pstack/skills/principle-encode-lessons-in-structure"
+        }
+      }
+
+      skill "principle-test-behavior-not-implementation" {
+        git {
+          url "https://github.com/cursor/plugins"
+          branch "main"
+          path "pstack/skills/principle-test-behavior-not-implementation"
+        }
+      }
+
+      skill "principle-sequence-verifiable-units" {
+        git {
+          url "https://github.com/cursor/plugins"
+          branch "main"
+          path "pstack/skills/principle-sequence-verifiable-units"
+        }
+      }
+
+      skill "principle-prove-it-works" {
+        git {
+          url "https://github.com/cursor/plugins"
+          branch "main"
+          path "pstack/skills/principle-prove-it-works"
+        }
+      }
+
+      skill "principle-model-the-domain" {
+        git {
+          url "https://github.com/cursor/plugins"
+          branch "main"
+          path "pstack/skills/principle-model-the-domain"
+        }
+      }
+
+      skill "principle-type-system-discipline" {
+        git {
+          url "https://github.com/cursor/plugins"
+          branch "main"
+          path "pstack/skills/principle-type-system-discipline"
+        }
+      }
+
+      skill "statechart" {
+        git {
+          url "https://github.com/cursor/plugins"
+          branch "main"
+          path "pstack/skills/statechart"
+        }
+      }
+    }
+
+    agents {
+      // Claude-native Markdown; do not select this agent for Codex.
+      agent "slidev-design-reviewer" {
+        git {
+          url "https://github.com/tooppoo/catalog-agent-tools"
+          branch "main"
+          path "presentation/agents/slidev-design-reviewer.md"
+        }
+      }
+    }
+
+    // Optional root instructions. Selecting a consumer with this declaration
+    // transfers ownership of its root instruction file to enozunu.
+    // Merge existing project-specific instructions into a base first.
+    instructions {
+      claude {
+        git {
+          url "https://github.com/tooppoo/catalog-agent-tools"
+          branch "main"
+          path "instructions/base.md"
+        }
+      }
+      codex {
+        use-same-instruction "claude"
+      }
+    }
+  }
+
+  // Example only: uncomment and adapt to the project. If managing root
+  // instructions separately, remove provider.instructions and the when rules.
+  // consumer {
+  //   claude {
+  //     use-skills "grilling" {
+  //       when "resolving requirements or consequential design decisions with the user"
+  //     }
+  //     use-skills "cli-design" {
+  //       when "designing or reviewing a CLI"
+  //     }
+  //     use-skills "property-based-testing" {
+  //       when "designing or reviewing property-based tests"
+  //     }
+  //     use-skills "reportage" {
+  //       when "authoring or validating reportage scenarios"
+  //     }
+  //   }
+  //   codex {
+  //     use-same-skills "claude"
+  //   }
+  // }
+}
