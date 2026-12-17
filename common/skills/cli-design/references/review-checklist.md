@@ -2,6 +2,13 @@
 
 Use this checklist when reviewing a design, implementation, issue, or pull request.
 
+## 0. Self-description
+
+- [ ] The root and every subcommand provide side-effect-free, successful `--help`.
+- [ ] Help describes purpose, arguments, options, defaults, subcommands, and relevant side effects.
+- [ ] Help matches actual argument definitions and is tested; no separate hand-written command reference duplicates it.
+- [ ] Version discovery is available where practical.
+
 ## 1. Command Outcomes
 
 - [ ] Each command has a defined successful result.
@@ -11,7 +18,7 @@ Use this checklist when reviewing a design, implementation, issue, or pull reque
 
 ## 2. Format Support
 
-- [ ] Every command supports `--format json`.
+- [ ] Every operational command supports `--format json`; help and version are exempt.
 - [ ] Text output remains available explicitly or as the default.
 - [ ] Additional formats do not introduce format-specific business behavior.
 - [ ] `--format json` emits exactly one JSON value.
@@ -142,14 +149,14 @@ Use this checklist when reviewing a design, implementation, issue, or pull reque
 
 ## 12. Documentation and Decisions
 
-- [ ] User documentation explains `--format json`.
-- [ ] User documentation explains `--dry-run` for mutating commands.
+- [ ] Command help explains `--format json`.
+- [ ] Command help explains `--dry-run` for mutating commands.
 - [ ] Exit codes and broad categories are documented.
 - [ ] Stable error-code policy is documented.
 - [ ] JSON envelope versioning is documented.
 - [ ] Warning strictness is documented when warnings exist.
 - [ ] Any intentional exception is explicit and justified.
-- [ ] Durable cross-command decisions are proposed for an ADR.
+- [ ] Only non-derivable, consequential cross-command rationale is proposed for an ADR.
 
 ## Review Result
 

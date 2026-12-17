@@ -63,7 +63,7 @@ A concise text result may group changes:
 
 ```text
 Updated 3 files:
-  created   .claude/skills/cli-output-design/SKILL.md
+  created   .claude/skills/cli-design/SKILL.md
   modified  README.md
   deleted   docs/old-output-contract.md
 ```

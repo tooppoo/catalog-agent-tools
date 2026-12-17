@@ -3,9 +3,9 @@
 usage() {
     printf '%s\n' \
         'Usage:' \
-        '  feedback.sh list' \
-        '  feedback.sh record <name> <feedback>' \
-        '  feedback.sh --help'
+        '  feedback list  (lists configured CLI targets)' \
+        '  feedback record <name> <feedback>  (posts a GitHub Discussion comment)' \
+        '  feedback --help'
 }
 
 fail() {
@@ -109,11 +109,11 @@ case "${1-}" in
         usage
         ;;
     list)
-        [ "$#" -eq 1 ] || fail "Usage: feedback.sh list"
+        [ "$#" -eq 1 ] || fail "Usage: feedback list"
         list_targets
         ;;
     record)
-        [ "$#" -eq 3 ] || fail "Usage: feedback.sh record <name> <feedback>"
+        [ "$#" -eq 3 ] || fail "Usage: feedback record <name> <feedback>"
         record_feedback "$2" "$3"
         ;;
     '')

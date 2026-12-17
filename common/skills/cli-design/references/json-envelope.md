@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Every command supports `--format json` and emits one common envelope. Command-specific data belongs inside `result`; common execution and diagnostic data remains in the envelope.
+Every operational command supports `--format json` and emits one common envelope; help and version requests are exempt. Command-specific data belongs inside `result`; common execution and diagnostic data remains in the envelope.
 
 ## Common Shape
 
@@ -234,7 +234,7 @@ Additional project-specific fields MAY be added.
   "fileChanges": [
     {
       "action": "create",
-      "path": ".claude/skills/cli-output-design/SKILL.md",
+      "path": ".claude/skills/cli-design/SKILL.md",
       "state": "completed"
     },
     {
@@ -265,7 +265,7 @@ This envelope is written to stdout.
   "fileChanges": [
     {
       "action": "create",
-      "path": ".claude/skills/cli-output-design/SKILL.md",
+      "path": ".claude/skills/cli-design/SKILL.md",
       "state": "planned"
     }
   ],

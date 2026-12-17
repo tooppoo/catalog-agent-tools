@@ -8,6 +8,7 @@ Record concrete observations that may help improve a CLI, including useful behav
 - Do not investigate solely to produce observations.
 - Do not record anything if there is nothing noteworthy.
 - Do not include secrets or sensitive task data.
+- Posting sends data to a GitHub Discussion using the current GitHub identity. Follow the user's authorization and the project's external-posting policy; if not authorized, leave feedback unposted.
 - Do not review or deduplicate previous observations.
 
 Use the bundled script:

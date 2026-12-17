@@ -1,0 +1,59 @@
+name: Preview generated instructions
+
+on:
+  pull_request:
+    paths:
+      - 'instructions/**'
+      - 'enozunu/base.kdl'
+      - 'common/skills/**'
+      - '.github/workflows/preview-instructions.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'instructions/**'
+      - 'enozunu/base.kdl'
+      - 'common/skills/**'
+      - '.github/workflows/preview-instructions.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: tooppoo/enozunu-actions/setup@51a11efc87e3e631607dd87eb042cc2af717f9af
+        with:
+          version: '0.6.0'
+
+      - name: Prepare manifest from the checked-out catalog
+        run: |
+          # Resolve this catalog's own sources from the checkout, not main.
+          # Keep the upstream sources and consumer selections unchanged.
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          manifest = Path("enozunu/base.kdl").read_text(encoding="utf-8")
+          manifest = re.sub(
+              r'git \{\n[ \t]+url "https://github\.com/tooppoo/catalog-agent-tools"\n'
+              r'[ \t]+branch "main"\n([ \t]+path "[^"]+")\n([ \t]+)\}',
+              r'local {\n\1\n\2}',
+              manifest,
+          )
+          Path("enozunu.kdl").write_text(manifest, encoding="utf-8")
+          PY
+
+      - name: Generate instructions
+        run: enozunu summon
+
+      - name: Show CLAUDE.md
+        run: cat CLAUDE.md
+
+      - name: Show AGENTS.md
+        run: cat AGENTS.md
