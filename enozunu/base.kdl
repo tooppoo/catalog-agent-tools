@@ -1,11 +1,9 @@
-// Copy to a project's enozunu.kdl and select only the artifacts needed.
-// Commit the project's enozunu.lock.json after resolving sources.
-// Claude and Codex share the default Skill selection below. Adapt it per project.
-// Unselected sources are not materialized.
-// The pstack principles are explicit opt-ins; coupled workflows (no-prose,
-// no-comments, interrogate, formal-verification creation/maintenance, poteto-mode)
-// should use the upstream plugin or a verified dependency-complete setup.
-// The raw pstack Skill sources below are not a guarantee of host compatibility.
+// Copy to a project's enozunu.kdl and commit the resolved enozunu.lock.json.
+// Claude and Codex share the default selection. Keep providers and consumers
+// aligned when adapting it to a project.
+// pstack principles are included for host-level evaluation; successful
+// materialization does not establish autonomous invocation or adherence.
+// Coupled pstack workflows require the upstream plugin or a dependency-complete setup.
 enozunu config-version=1 {
   provider {
     skills {
@@ -54,38 +52,6 @@ enozunu config-version=1 {
           url "https://github.com/mattpocock/skills"
           branch "main"
           path "skills/productivity/grilling"
-        }
-      }
-
-      skill "domain-modeling" {
-        git {
-          url "https://github.com/mattpocock/skills"
-          branch "main"
-          path "skills/engineering/domain-modeling"
-        }
-      }
-
-      skill "codebase-design" {
-        git {
-          url "https://github.com/mattpocock/skills"
-          branch "main"
-          path "skills/engineering/codebase-design"
-        }
-      }
-
-      skill "grill-with-docs" {
-        git {
-          url "https://github.com/mattpocock/skills"
-          branch "main"
-          path "skills/engineering/grill-with-docs"
-        }
-      }
-
-      skill "tdd" {
-        git {
-          url "https://github.com/mattpocock/skills"
-          branch "main"
-          path "skills/engineering/tdd"
         }
       }
 
@@ -152,14 +118,6 @@ enozunu config-version=1 {
           path "pstack/skills/principle-type-system-discipline"
         }
       }
-
-      skill "statechart" {
-        git {
-          url "https://github.com/cursor/plugins"
-          branch "main"
-          path "pstack/skills/statechart"
-        }
-      }
     }
 
     // Root instructions are enabled for the consumers below. This transfers
@@ -184,16 +142,59 @@ enozunu config-version=1 {
   consumer {
     claude {
       use-skills "grilling" {
-        when "resolving requirements or consequential design decisions with the user"
+        when "requirements or consequential design decisions need clarification or stress-testing"
       }
+
+      use-skills "git-kura" {
+        when "reviewing or changing files in a git-kura-managed repository"
+      }
+
       use-skills "cli-design" {
-        when "designing or reviewing a CLI"
+        when "designing, modifying, or reviewing CLI interfaces"
       }
+
+      use-skills "cli-feedback" {
+        when "encountering noteworthy behavior while using designated CLI tools"
+      }
+
       use-skills "property-based-testing" {
-        when "designing or reviewing property-based tests"
+        when "verifying behavior governed by invariants, general properties, or stateful operation sequences"
       }
+
       use-skills "reportage" {
-        when "authoring or validating reportage scenarios"
+        when "designing, implementing, reviewing, or diagnosing reportage scenarios and evidence"
+      }
+
+      use-skills "principle-laziness-protocol" {
+        when "designing, implementing, or refactoring software"
+      }
+
+      use-skills "principle-subtract-before-you-add" {
+        when "extending or restructuring existing software"
+      }
+
+      use-skills "principle-encode-lessons-in-structure" {
+        when "enforcing a constraint or addressing a recurring mistake"
+      }
+
+      use-skills "principle-test-behavior-not-implementation" {
+        when "writing, modifying, or reviewing tests"
+      }
+
+      use-skills "principle-sequence-verifiable-units" {
+        when "planning or performing multi-step changes"
+      }
+
+      use-skills "principle-prove-it-works" {
+        when "about to report task completion"
+      }
+
+      use-skills "principle-model-the-domain" {
+        when "designing domain models or stateful logic"
+      }
+
+      use-skills "principle-type-system-discipline" {
+        when "designing or modifying statically typed code"
       }
     }
     codex {
