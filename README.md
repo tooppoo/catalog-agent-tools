@@ -4,7 +4,7 @@ An opt-in catalog of AI-agent Skills, agents, and development instructions. It c
 
 Use [enozunu/base.kdl](enozunu/base.kdl) as a starting manifest. The manifest enables 14 shared default Skills (six catalog/upstream workflow Skills and eight pstack principles) and root instructions for Claude and Codex. Adapt the selection to each project with [enozunu](https://github.com/tooppoo/enozunu), keeping provider definitions and consumer selections aligned. Coupled pstack workflows require their upstream dependencies and host integration.
 
-The [instruction preview workflow](.github/workflows/preview-instructions.yml) materializes the current configuration and prints both generated root instructions. The pstack principles retain their upstream metadata, including `disable-model-invocation: true`; host-level invocation and adherence remain to be evaluated. Core principles are retained in the base instructions during that evaluation.
+The [instruction preview workflow](.github/workflows/preview-instructions.yml) materializes the current configuration and prints both generated root instructions. The base manifest requires enozunu 0.7.0 or later. The Claude consumer removes the eight pstack principles' upstream `disable-model-invocation: true` setting so they can be selected directly without `poteto-mode`; Codex retains its native default invocation policy. Host-level invocation and adherence remain to be evaluated. Core principles are retained in the base instructions during that evaluation.
 
 The [development principles](instructions/base.md) describe the optional approach: minimal design and prose, formal and executable verification, and human review of meaning and assurance.
 
