@@ -6,6 +6,7 @@ on:
       - 'instructions/**'
       - 'enozunu/base.kdl'
       - 'common/skills/**'
+      - 'tests/test_cli_feedback.py'
       - '.github/workflows/preview-instructions.yml'
   push:
     branches: [main]
@@ -13,6 +14,7 @@ on:
       - 'instructions/**'
       - 'enozunu/base.kdl'
       - 'common/skills/**'
+      - 'tests/test_cli_feedback.py'
       - '.github/workflows/preview-instructions.yml'
   workflow_dispatch:
 
@@ -26,6 +28,9 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+
+      - name: Test cli-feedback local outbox
+        run: python3 -m unittest discover -s tests -p 'test_cli_feedback.py' -v
 
       - uses: tooppoo/enozunu-actions/setup@51a11efc87e3e631607dd87eb042cc2af717f9af
         with:
