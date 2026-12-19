@@ -154,7 +154,7 @@ enozunu config-version=1 {
       }
 
       use-skills "cli-feedback" {
-        when "encountering noteworthy behavior while using designated CLI tools"
+        when "encountering useful or problematic behavior while using another Skill, or completing a task in which another Skill was used"
       }
 
       use-skills "property-based-testing" {

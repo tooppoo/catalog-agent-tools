@@ -1,126 +1,79 @@
 #!/bin/sh
-
-usage() {
-    printf '%s\n' \
-        'Usage:' \
-        '  feedback list  (lists configured CLI targets)' \
-        '  feedback record <name> <feedback>  (posts a GitHub Discussion comment)' \
-        '  feedback --help'
-}
-
-fail() {
-    printf 'Error: %s\n' "$*" >&2
+command -v python3 >/dev/null 2>&1 || {
+    printf '%s\n' 'Error: Python 3 (python3) is required.' >&2
     exit 1
 }
 
-require_registry() {
-    [ -r "$targets" ] || fail "Cannot read targets.csv."
-}
+exec python3 - "$@" <<'PY'
+import datetime
+import json
+import os
+from pathlib import Path
+import re
+import sys
+import tempfile
+import uuid
 
-list_targets() {
-    require_registry
-    awk -F, 'NR > 1 && NF == 3 {
-        sub(/\r$/, "", $3)
-        printf "%s\t%s#%s\n", $1, $2, $3
-    }' "$targets"
-}
 
-record_feedback() {
-    command -v gh >/dev/null 2>&1 ||
-        fail "GitHub CLI (gh) is required."
-    require_registry
+def main():
+    args = sys.argv[1:]
+    usage = 'Usage: feedback record <skill-name> <feedback>'
+    if args in (['--help'], ['-h'], ['help']):
+        print(usage)
+        return 0
+    if len(args) != 3 or args[0] != 'record':
+        print(usage, file=sys.stderr)
+        return 1
+    _, skill, body = args
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,127}', skill):
+        print('Error: Invalid Skill name.', file=sys.stderr)
+        return 1
+    if not body.strip():
+        print('Error: Feedback is empty.', file=sys.stderr)
+        return 1
 
-    name=$1
-    feedback=$2
-    [ -n "$name" ] || fail "CLI name is empty."
-    [ -n "$feedback" ] || fail "Feedback is empty."
+    record_id = str(uuid.uuid4())
+    record = {
+        'schema_version': 1,
+        'id': record_id,
+        'recorded_at': datetime.datetime.now(datetime.timezone.utc)
+            .isoformat(timespec='seconds').replace('+00:00', 'Z'),
+        'skill': skill,
+        'body': body,
+    }
+    temporary = None
+    try:
+        state_home = os.environ.get('XDG_STATE_HOME', '')
+        state = Path(state_home) if os.path.isabs(state_home) else Path.home() / '.local/state'
+        outbox = state / 'cli-feedback' / 'outbox'
+        os.umask(0o077)
+        outbox.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(
+            mode='w', encoding='utf-8', dir=outbox,
+            prefix='.feedback-', suffix='.tmp', delete=False,
+        ) as stream:
+            temporary = Path(stream.name)
+            json.dump(record, stream, ensure_ascii=False)
+            stream.write('\n')
+            stream.flush()
+            os.fsync(stream.fileno())
 
-    target=$(CLI_FEEDBACK_NAME="$name" awk -F, '
-        NR > 1 && NF == 3 && ("x" $1) == ("x" ENVIRON["CLI_FEEDBACK_NAME"]) {
-            sub(/\r$/, "", $3)
-            printf "%s,%s\n", $2, $3
-            exit
-        }
-    ' "$targets") || fail "Cannot read target registry."
-    if [ -z "$target" ]; then
-        printf 'Error: Unknown CLI: %s\n' "$name" >&2
-        awk -F, '
-            NR > 1 && NF == 3 && $1 != "" {
-                printf "%s%s", (n++ ? ", " : "Available CLIs: "), $1
-            }
-            END {
-                if (n) printf "\n"
-                else print "Available CLIs: (none)"
-            }
-        ' "$targets" >&2
-        exit 1
-    fi
+        # Publish a complete file atomically without replacing an existing record.
+        os.link(temporary, outbox / (record_id + '.json'))
+    except (OSError, RuntimeError, UnicodeError):
+        print('Error: Could not save feedback locally.', file=sys.stderr)
+        return 1
+    finally:
+        if temporary is not None:
+            try:
+                temporary.unlink()
+            except OSError:
+                # A collector ignores incomplete or leftover temporary files.
+                pass
+    print('Recorded locally: ' + record_id)
+    return 0
 
-    repository=${target%,*}
-    number=${target##*,}
 
-    case "$repository" in
-        */*/*|/*|*/|*' '*) fail "Invalid repository for $name." ;;
-        */*) ;;
-        *) fail "Invalid repository for $name." ;;
-    esac
-    case "$number" in
-        ''|0*|*[!0-9]*) fail "Invalid Discussion number for $name." ;;
-    esac
-
-    owner=${repository%%/*}
-    repo=${repository#*/}
-
-    discussion_id=$(gh api graphql --hostname github.com \
-        -f query='query($owner: String!, $repo: String!, $number: Int!) {
-            repository(owner: $owner, name: $repo) {
-                discussion(number: $number) { id }
-            }
-        }' \
-        -f "owner=$owner" \
-        -f "repo=$repo" \
-        -F "number=$number" \
-        --jq '.data.repository.discussion.id // empty') ||
-        fail "Could not resolve Discussion: $repository#$number"
-
-    [ -n "$discussion_id" ] ||
-        fail "Discussion not found: $repository#$number"
-
-    comment_id=$(gh api graphql --hostname github.com \
-        -f query='mutation($id: ID!, $body: String!) {
-            addDiscussionComment(input: {discussionId: $id, body: $body}) {
-                comment { id }
-            }
-        }' \
-        -f "id=$discussion_id" \
-        -f "body=$feedback" \
-        --jq '.data.addDiscussionComment.comment.id // empty') ||
-        fail "Could not confirm feedback submission."
-
-    [ -n "$comment_id" ] || fail "Could not confirm feedback submission."
-    printf '%s\n' 'Recorded.'
-}
-
-# Resolve the registry relative to this script, not the working directory.
-targets=$(dirname "$0")/../targets.csv
-
-case "${1-}" in
-    -h|--help|help)
-        usage
-        ;;
-    list)
-        [ "$#" -eq 1 ] || fail "Usage: feedback list"
-        list_targets
-        ;;
-    record)
-        [ "$#" -eq 3 ] || fail "Usage: feedback record <name> <feedback>"
-        record_feedback "$2" "$3"
-        ;;
-    '')
-        usage >&2
-        exit 1
-        ;;
-    *)
-        fail "Unknown command: $1 (see --help)"
-        ;;
-esac
+if __name__ == '__main__':
+    sys.exit(main())
+PY

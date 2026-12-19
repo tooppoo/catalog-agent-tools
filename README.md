@@ -9,3 +9,5 @@ The [instruction preview workflow](.github/workflows/preview-instructions.yml) m
 The [development principles](instructions/base.md) describe the optional approach: minimal design and prose, formal and executable verification, and human review of meaning and assurance.
 
 Existing consumers should migrate `cli-output-design` to `cli-design`, `test-writing` to `property-based-testing` where applicable, and remove selections for retired Skills before updating their source lock. Remove stale generated artifacts explicitly; deselection does not prune them.
+
+The [cli-feedback Skill](common/skills/cli-feedback/SKILL.md) records observations about Skills locally; it does not post externally or maintain a target registry. Consuming environments can implement their own collection and storage against the [version 1 outbox contract](common/skills/cli-feedback/references/outbox.md). Existing consumers should update their source lock, regenerate instructions, and remove any stale cli-feedback target registry from generated artifacts.
