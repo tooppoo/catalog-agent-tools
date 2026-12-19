@@ -34,7 +34,7 @@ jobs:
 
       - uses: tooppoo/enozunu-actions/setup@51a11efc87e3e631607dd87eb042cc2af717f9af
         with:
-          version: '0.6.0'
+          version: '0.7.0'
 
       - name: Prepare manifest from the checked-out catalog
         run: |
