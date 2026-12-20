@@ -197,9 +197,8 @@ enozunu config-version=1 {
         when "investigating historical design rationale, regressions, or recorded trade-offs"
       }
 
-      // Manual audit only; do not generate a when rule.
       use-skills "no-prose" {
-        when "Manual audit only"
+        when "a no-prose audit is explicitly requested"
       }
 
       use-skills "principle-laziness-protocol" {
