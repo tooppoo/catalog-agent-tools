@@ -11,7 +11,7 @@
 - Prefer the smallest sufficient design and implementation. Avoid speculative complexity.
 - Reuse existing tools, Skills, and verification infrastructure before creating replacements.
 - Prefer structural and executable constraints over repeated instructions.
-- Preserve only knowledge that cannot reliably be recovered from authoritative artifacts: intent, rationale, external constraints, rejected alternatives, and unresolved decisions.
+- Preserve only currently applicable knowledge that cannot reliably be recovered from authoritative artifacts in living documentation.
 
 ## Verification
 
