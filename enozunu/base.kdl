@@ -198,7 +198,9 @@ enozunu config-version=1 {
       }
 
       // Manual audit only; do not generate a when rule.
-      use-skills "no-prose"
+      use-skills "no-prose" {
+        when "Manual audit only"
+      }
 
       use-skills "principle-laziness-protocol" {
         when "designing, implementing, or refactoring software"
