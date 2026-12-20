@@ -39,6 +39,30 @@ enozunu config-version=1 {
         }
       }
 
+      skill "documentation" {
+        git {
+          url "https://github.com/tooppoo/catalog-agent-tools"
+          branch "main"
+          path "common/skills/documentation"
+        }
+      }
+
+      skill "no-prose" {
+        git {
+          url "https://github.com/tooppoo/catalog-agent-tools"
+          branch "main"
+          path "common/skills/no-prose"
+        }
+      }
+
+      skill "why" {
+        git {
+          url "https://github.com/cursor/plugins"
+          branch "main"
+          path "pstack/skills/why"
+        }
+      }
+
       skill "git-kura" {
         git {
           url "https://github.com/tooppoo/git-kura"
@@ -165,6 +189,17 @@ enozunu config-version=1 {
         when "designing, implementing, reviewing, or diagnosing reportage scenarios and evidence"
       }
 
+      use-skills "documentation" {
+        when "creating, updating, reviewing, or removing living repository documentation"
+      }
+
+      use-skills "why" {
+        when "investigating historical design rationale, regressions, or recorded trade-offs"
+      }
+
+      // Manual audit only; do not generate a when rule.
+      use-skills "no-prose"
+
       use-skills "principle-laziness-protocol" {
         when "designing, implementing, or refactoring software"
       }
@@ -195,6 +230,15 @@ enozunu config-version=1 {
 
       use-skills "principle-type-system-discipline" {
         when "designing or modifying statically typed code"
+      }
+
+      // Enable direct historical investigation without poteto-mode.
+      override-skill "why" {
+        frontmatter "SKILL.md" {
+          remove "disable-model-invocation" {
+            expect #true
+          }
+        }
       }
 
       // pstack routes these principles through poteto-mode upstream.
