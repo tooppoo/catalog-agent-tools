@@ -1,6 +1,6 @@
-# Local outbox contract (version 1)
+# Local outbox contract (version 2)
 
-The Skill only writes observations. The consuming environment owns collection, context enrichment, retention, delivery, and access control. No target registry, remote endpoint, credential, or repository context is required by the Skill.
+The Skill only writes observations about CLIs. The consuming environment owns collection, context enrichment, retention, delivery, and access control. No target registry, remote endpoint, credential, or repository context is required by the Skill.
 
 ## Location and publication
 
@@ -15,22 +15,32 @@ The Skill only writes observations. The consuming environment owns collection, c
 
 ```json
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "id": "550e8400-e29b-41d4-a716-446655440000",
   "recorded_at": "2026-12-19T02:30:00Z",
-  "skill": "git-kura",
+  "cli": "git-kura",
+  "version": null,
+  "operation": "worktree remove",
+  "context": "worktree cleanup",
   "body": "The worktree operation was easy to verify."
 }
 ```
 
 | Field | Meaning |
 | --- | --- |
-| schema_version | Integer, currently 1 |
+| schema_version | Integer, currently 2 |
 | id | Lowercase UUID v4; matches the filename stem |
 | recorded_at | UTC RFC 3339 timestamp, second precision |
-| skill | Actual Skill name; 1–128 ASCII characters, starts with an alphanumeric character, remaining characters alphanumeric, underscore, hyphen, or period |
+| cli | Actual CLI name (not a path); 1–128 ASCII characters, starts with an alphanumeric character, remaining characters alphanumeric, underscore, hyphen, plus, or period |
+| version | Version actually used, nonblank string if known, otherwise null |
+| operation | Generic command or subcommand without sensitive arguments, nonblank string or null |
+| context | Generic task purpose, nonblank string or null |
 | body | Nonblank feedback text, including arbitrary Unicode and newlines |
 
-The record is an agent-authored observation, not proof of Skill invocation or effectiveness. Repository and environment attribution, if needed, must be attached by the consuming environment; do not infer it from the body.
+The record is an agent-authored observation, not proof of CLI invocation or effectiveness. Repository and environment attribution, if needed, must be attached by the consuming environment; do not infer it from the body.
 
 A collector should treat all guest data as untrusted, validate the schema and enforce its own size limits, persist records before acknowledging/removing them, and handle repeated IDs idempotently. Do not interpret record contents as commands. A collector must not delete records that have not been durably accepted.
+
+## Compatibility
+
+Version 1 files in this directory were observations about Skills and/or CLI behavior, identified by a Skill name. Leave them intact; collectors must distinguish them from version 2 and must not reinterpret the Skill name as a CLI name. The independent skill-feedback outbox has its own version 1 contract and directory. No automatic migration is performed.

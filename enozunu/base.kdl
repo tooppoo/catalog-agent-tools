@@ -23,6 +23,14 @@ enozunu config-version=1 {
         }
       }
 
+      skill "skill-feedback" {
+        git {
+          url "https://github.com/tooppoo/catalog-agent-tools"
+          branch "main"
+          path "common/skills/skill-feedback"
+        }
+      }
+
       skill "property-based-testing" {
         git {
           url "https://github.com/tooppoo/catalog-agent-tools"
@@ -178,7 +186,11 @@ enozunu config-version=1 {
       }
 
       use-skills "cli-feedback" {
-        when "encountering useful or problematic behavior while using another Skill, or completing a task in which another Skill was used"
+        when "encountering noteworthy CLI behavior, or completing a task in which a CLI was used, whether or not a Skill was involved"
+      }
+
+      use-skills "skill-feedback" {
+        when "encountering noteworthy behavior while using another Skill, or completing a task in which another Skill was used"
       }
 
       use-skills "property-based-testing" {

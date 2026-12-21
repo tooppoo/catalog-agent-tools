@@ -1,0 +1,79 @@
+#!/bin/sh
+command -v python3 >/dev/null 2>&1 || {
+    printf '%s\n' 'Error: Python 3 (python3) is required.' >&2
+    exit 1
+}
+
+exec python3 - "$@" <<'PY'
+import datetime
+import json
+import os
+from pathlib import Path
+import re
+import sys
+import tempfile
+import uuid
+
+
+def main():
+    args = sys.argv[1:]
+    usage = 'Usage: feedback record <skill-name> <feedback>'
+    if args in (['--help'], ['-h'], ['help']):
+        print(usage)
+        return 0
+    if len(args) != 3 or args[0] != 'record':
+        print(usage, file=sys.stderr)
+        return 1
+    _, skill, body = args
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,127}', skill):
+        print('Error: Invalid Skill name.', file=sys.stderr)
+        return 1
+    if not body.strip():
+        print('Error: Feedback is empty.', file=sys.stderr)
+        return 1
+
+    record_id = str(uuid.uuid4())
+    record = {
+        'schema_version': 1,
+        'id': record_id,
+        'recorded_at': datetime.datetime.now(datetime.timezone.utc)
+            .isoformat(timespec='seconds').replace('+00:00', 'Z'),
+        'skill': skill,
+        'body': body,
+    }
+    temporary = None
+    try:
+        state_home = os.environ.get('XDG_STATE_HOME', '')
+        state = Path(state_home) if os.path.isabs(state_home) else Path.home() / '.local/state'
+        outbox = state / 'skill-feedback' / 'outbox'
+        os.umask(0o077)
+        outbox.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(
+            mode='w', encoding='utf-8', dir=outbox,
+            prefix='.feedback-', suffix='.tmp', delete=False,
+        ) as stream:
+            temporary = Path(stream.name)
+            json.dump(record, stream, ensure_ascii=False)
+            stream.write('\n')
+            stream.flush()
+            os.fsync(stream.fileno())
+
+        # Publish a complete file atomically without replacing an existing record.
+        os.link(temporary, outbox / (record_id + '.json'))
+    except (OSError, RuntimeError, UnicodeError):
+        print('Error: Could not save feedback locally.', file=sys.stderr)
+        return 1
+    finally:
+        if temporary is not None:
+            try:
+                temporary.unlink()
+            except OSError:
+                # A collector ignores incomplete or leftover temporary files.
+                pass
+    print('Recorded locally: ' + record_id)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
+PY
