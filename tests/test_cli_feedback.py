@@ -13,31 +13,37 @@ SCRIPT = Path(__file__).resolve().parents[1] / 'common/skills/cli-feedback/scrip
 
 
 class FeedbackTest(unittest.TestCase):
+    kind = 'cli'
+    version = 2
+    script = SCRIPT
+    optional = {'version': None, 'operation': None, 'context': None}
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.home = Path(self.tmp.name)
         self.state = self.home / 'state'
         self.env = {**os.environ, 'HOME': str(self.home), 'XDG_STATE_HOME': str(self.state)}
-        self.outbox = self.state / 'cli-feedback/outbox'
+        self.outbox = self.state / (self.kind + '-feedback/outbox')
 
     def run_feedback(self, *args, env=None):
         return subprocess.run(
-            ['sh', str(SCRIPT), *args], cwd=self.home,
+            ['sh', str(self.script), *args], cwd=self.home,
             env=self.env if env is None else env,
             capture_output=True, text=True, check=False,
         )
 
-    def test_record_arbitrary_skill_and_unicode(self):
+    def test_record_arbitrary_target_and_unicode(self):
         body = '日本語 "quotes" \\ backslash\n$(not-a-command)'
-        result = self.run_feedback('record', 'some-new-skill', body)
+        result = self.run_feedback('record', 'some-new-target', body)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('Recorded locally:', result.stdout)
         path, = self.outbox.iterdir()
         data = json.loads(path.read_text(encoding='utf-8'))
-        self.assertEqual(set(data), {'schema_version', 'id', 'recorded_at', 'skill', 'body'})
-        self.assertEqual(data['schema_version'], 1)
-        self.assertEqual(data['skill'], 'some-new-skill')
+        self.assertEqual(set(data), {'schema_version', 'id', 'recorded_at', self.kind, 'body'} | set(self.optional))
+        for key, value in self.optional.items():
+            self.assertEqual(data[key], value)
+        self.assertEqual(data['schema_version'], self.version)
+        self.assertEqual(data[self.kind], 'some-new-target')
         self.assertEqual(data['body'], body)
         self.assertEqual(uuid.UUID(data['id']).version, 4)
         self.assertEqual(path.name, data['id'] + '.json')
@@ -65,7 +71,7 @@ class FeedbackTest(unittest.TestCase):
                 env['XDG_STATE_HOME'] = value
             result = self.run_feedback('record', 'x', 'body', env=env)
             self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(list((self.home / '.local/state/cli-feedback/outbox').glob('*.json'))), 3)
+        self.assertEqual(len(list((self.home / '.local/state' / (self.kind + '-feedback/outbox')).glob('*.json'))), 3)
 
     def test_parallel_writers(self):
         with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
@@ -81,6 +87,63 @@ class FeedbackTest(unittest.TestCase):
         result = self.run_feedback('record', 'x', 'body')
         self.assertNotEqual(result.returncode, 0)
         self.assertNotIn('Recorded locally:', result.stdout)
+
+
+class SkillFeedbackTest(FeedbackTest):
+    kind = 'skill'
+    version = 1
+    script = SCRIPT.parents[2] / 'skill-feedback/scripts/feedback'
+    optional = {}
+
+
+class CLIMetadataTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.state = Path(self.tmp.name)
+        self.env = {**os.environ, 'HOME': str(self.state), 'XDG_STATE_HOME': str(self.state)}
+
+    def run_script(self, script, *args):
+        return subprocess.run(['sh', str(script), *args], env=self.env,
+                              capture_output=True, text=True, check=False)
+
+    def test_metadata_and_separate_outboxes(self):
+        cli = self.run_script(SCRIPT, 'record', 'g++', 'CLI observation',
+                              '--version', '12.3', '--operation', 'compile',
+                              '--context', 'build')
+        self.assertEqual(cli.returncode, 0, cli.stderr)
+        skill_script = SCRIPT.parents[2] / 'skill-feedback/scripts/feedback'
+        skill = self.run_script(skill_script, 'record', 'compiler', 'Skill observation')
+        self.assertEqual(skill.returncode, 0, skill.stderr)
+        cli_path, = (self.state / 'cli-feedback/outbox').glob('*.json')
+        skill_path, = (self.state / 'skill-feedback/outbox').glob('*.json')
+        data = json.loads(cli_path.read_text())
+        self.assertEqual(data['cli'], 'g++')
+        self.assertEqual(data['version'], '12.3')
+        self.assertEqual(data['operation'], 'compile')
+        self.assertEqual(data['context'], 'build')
+        self.assertNotIn('skill', data)
+        skill_data = json.loads(skill_path.read_text())
+        self.assertEqual(skill_data['skill'], 'compiler')
+        self.assertNotIn('cli', skill_data)
+
+    def test_invalid_metadata(self):
+        for args in [('--version', ''), ('--operation', '  '), ('--context', '\n'), ('--unknown', 'x')]:
+            with self.subTest(args=args):
+                result = self.run_script(SCRIPT, 'record', 'git', 'body', *args)
+                self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((self.state / 'cli-feedback/outbox').exists())
+
+    def test_legacy_record_preserved(self):
+        outbox = self.state / 'cli-feedback/outbox'
+        outbox.mkdir(parents=True)
+        legacy = outbox / (str(uuid.uuid4()) + '.json')
+        original = '{"schema_version": 1, "skill": "example", "body": "legacy"}'
+        legacy.write_text(original)
+        result = self.run_script(SCRIPT, 'record', 'git', 'new')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(legacy.read_text(), original)
+        self.assertEqual(len(list(outbox.glob('*.json'))), 2)
 
 
 if __name__ == '__main__':

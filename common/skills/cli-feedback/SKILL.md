@@ -1,30 +1,24 @@
 ---
 name: cli-feedback
-description: Record noteworthy feedback from ordinary use of Skills, especially CLI-oriented Skills, in a local outbox.
+description: Record noteworthy feedback about command-line interfaces from actual CLI use, with or without a Skill.
 ---
 
-When using another Skill, notice concrete behavior that materially helps or hinders the task. At task completion, if another Skill was used, check whether there is useful feedback to record.
+During ordinary CLI use, notice concrete behavior that materially helps or hinders the task. At task completion, if a CLI was used, check whether there is useful feedback to record. This applies to any CLI, including one used without a Skill.
 
-Record observations such as:
+Consider discoverability, consistency, predictability, composability, machine-readable output, observability, verifiability, recoverability, expressiveness, efficiency, and safety. These are prompts for observation, not mandatory categories or ratings.
 
-- Instructions or CLI behavior that saved work, prevented mistakes, or made verification easier.
-- Unclear instructions, confusing output or errors, unexpected behavior, or necessary workarounds.
-- Specific improvements suggested by actual use.
+Describe what happened, what was useful or problematic, and the concrete consequence for the task. Distinguish observed behavior from suspected causes and optional improvements. Evaluate the CLI itself, not instructions supplied by a Skill or problems attributable only to the environment. If there is also feedback about a Skill, record that separately with skill-feedback when available.
 
-Record feedback when there is a noteworthy observation; do not invent feedback, investigate solely to produce it, or record routine use with nothing noteworthy. The check is required when applicable, but producing a record is conditional. Do not include secrets, sensitive task data, raw logs, or identifying details of the source project.
+Record noteworthy observations only; do not invent feedback, investigate solely to produce it, or record routine use with nothing noteworthy. The check is required when applicable, but producing a record is conditional. Do not include secrets, sensitive task data, raw logs, command arguments containing project data, or identifying details of the source project.
 
-Use the actual name of the Skill being evaluated. The script does not maintain a list of targets.
+Use the actual CLI name, not the Skill name. Use the version actually used if already known; do not run extra commands just to obtain it. Optional operation and context describe the generic command/subcommand (without sensitive arguments) and task purpose. Omit unknown or irrelevant values.
 
 ```sh
-sh scripts/feedback record <skill-name> "<feedback>"
+sh scripts/feedback record git-kura "Additional commands were needed to verify removal." --operation "worktree remove" --context "worktree cleanup"
 ```
 
-Resolve the script relative to this Skill directory. Example:
+Usage: `sh scripts/feedback record [--version VERSION] [--operation OPERATION] [--context CONTEXT] <cli-name> <feedback>`. Resolve the script relative to this Skill directory. Use `--` before positional values if necessary to prevent option parsing.
 
-```sh
-sh scripts/feedback record git-kura "削除完了を確認するために追加操作が必要だった。"
-```
+The script requires Python 3 and writes one JSON record to the local outbox. It performs no network communication or authentication, and has no target registry. Collection, delivery, retention, and analysis belong to the consuming environment.
 
-The script requires Python 3 and writes one JSON record to the local outbox. It performs no network communication or authentication. A successful record is local only; collection, delivery, retention, and any subsequent analysis belong to the consuming environment.
-
-See [the outbox contract](references/outbox.md) for integration details. Do not inspect previous observations merely to deduplicate them.
+See [the outbox contract](references/outbox.md). Do not inspect previous observations merely to deduplicate them.

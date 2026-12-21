@@ -5,6 +5,7 @@ command -v python3 >/dev/null 2>&1 || {
 }
 
 exec python3 - "$@" <<'PY'
+import argparse
 import datetime
 import json
 import os
@@ -16,29 +17,37 @@ import uuid
 
 
 def main():
-    args = sys.argv[1:]
-    usage = 'Usage: feedback record <skill-name> <feedback>'
-    if args in (['--help'], ['-h'], ['help']):
-        print(usage)
-        return 0
-    if len(args) != 3 or args[0] != 'record':
-        print(usage, file=sys.stderr)
+    parser = argparse.ArgumentParser(prog='feedback', allow_abbrev=False)
+    commands = parser.add_subparsers(dest='command', required=True)
+    record_parser = commands.add_parser('record', allow_abbrev=False)
+    record_parser.add_argument('cli')
+    record_parser.add_argument('body')
+    record_parser.add_argument('--version')
+    record_parser.add_argument('--operation')
+    record_parser.add_argument('--context')
+    args = parser.parse_args()
+    cli, body = args.cli, args.body
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.+-]{0,127}', cli):
+        print('Error: Invalid CLI name.', file=sys.stderr)
         return 1
-    _, skill, body = args
-    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,127}', skill):
-        print('Error: Invalid Skill name.', file=sys.stderr)
-        return 1
+    for value in (args.version, args.operation, args.context):
+        if value is not None and not value.strip():
+            print('Error: Optional metadata must be nonblank.', file=sys.stderr)
+            return 1
     if not body.strip():
         print('Error: Feedback is empty.', file=sys.stderr)
         return 1
 
     record_id = str(uuid.uuid4())
     record = {
-        'schema_version': 1,
+        'schema_version': 2,
         'id': record_id,
         'recorded_at': datetime.datetime.now(datetime.timezone.utc)
             .isoformat(timespec='seconds').replace('+00:00', 'Z'),
-        'skill': skill,
+        'cli': cli,
+        'version': args.version,
+        'operation': args.operation,
+        'context': args.context,
         'body': body,
     }
     temporary = None
