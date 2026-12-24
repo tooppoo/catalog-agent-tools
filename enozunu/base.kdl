@@ -216,7 +216,9 @@ enozunu config-version=1 {
       use-skills "why" {
         when "investigating historical design rationale, regressions, or recorded trade-offs"
       }
-
+      use-skills "no-comments" {
+        when "implementing or refactoring software"
+      }
       use-skills "no-prose" {
         when "a no-prose audit is explicitly requested"
       }
