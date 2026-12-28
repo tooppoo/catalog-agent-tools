@@ -1,0 +1,178 @@
+{
+  "schema_version": "0.1.0",
+  "target": {
+    "snapshot": "Illustrative fixture (not an executed review)",
+    "scope": [
+      "src/",
+      "tests/"
+    ]
+  },
+  "requirements": {
+    "R1": {
+      "description": "CLI and API enforce the same maximum inclusive value.",
+      "basis": "established",
+      "refs": [
+        {
+          "source": "S1"
+        }
+      ]
+    }
+  },
+  "sources": {
+    "S1": {
+      "kind": "request",
+      "location": "fixture requirement"
+    },
+    "S2": {
+      "kind": "file",
+      "location": "src/cli/validation.rs"
+    },
+    "S3": {
+      "kind": "file",
+      "location": "src/api/validation.rs"
+    },
+    "S4": {
+      "kind": "file",
+      "location": "tests/validation.rs"
+    }
+  },
+  "checks": {
+    "minimality": {
+      "status": "completed"
+    },
+    "duplication": {
+      "status": "completed"
+    },
+    "structural_simplification": {
+      "status": "not_run",
+      "reason": "Outside this illustrative example."
+    },
+    "boundary_values": {
+      "status": "completed"
+    },
+    "decision_table": {
+      "status": "not_run",
+      "reason": "Outside this illustrative example."
+    },
+    "state_and_invariants": {
+      "status": "not_run",
+      "reason": "Outside this illustrative example."
+    },
+    "mutation": {
+      "status": "not_run",
+      "reason": "Outside this illustrative example."
+    },
+    "test_minimality": {
+      "status": "completed"
+    },
+    "documentation": {
+      "status": "not_run",
+      "reason": "Outside this illustrative example."
+    },
+    "procedures": {
+      "status": "not_run",
+      "reason": "Outside this illustrative example."
+    }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "category": "duplication",
+      "severity": "medium",
+      "requirements": [
+        "R1"
+      ],
+      "refs": [
+        {
+          "source": "S2",
+          "lines": [
+            42,
+            56
+          ]
+        },
+        {
+          "source": "S3",
+          "lines": [
+            68,
+            82
+          ]
+        }
+      ],
+      "evidence": "Both entry points independently compare input against the same limit.",
+      "problem": "One contract change requires two implementation changes.",
+      "proposal": {
+        "action": "consolidate",
+        "description": "Share the validation rule; retain interface-specific error mapping."
+      },
+      "reduction": "Two independent rule definitions become one.",
+      "verify": [
+        "Shared boundary behavior",
+        "CLI and API error propagation"
+      ]
+    },
+    {
+      "id": "F2",
+      "category": "verification_gap",
+      "severity": "medium",
+      "requirements": [
+        "R1"
+      ],
+      "refs": [
+        {
+          "source": "S3",
+          "lines": [
+            72,
+            72
+          ]
+        },
+        {
+          "source": "S4",
+          "lines": [
+            18,
+            35
+          ]
+        }
+      ],
+      "evidence": "Existing cases exercise values below and above the limit, but not the limit itself.",
+      "problem": "Changing > to >= would reject a required accepted value without failing these cases.",
+      "proposal": {
+        "action": "simplify",
+        "description": "Use one parameterized boundary test including the exact limit."
+      },
+      "faults": [
+        {
+          "id": "M1",
+          "requirement": "R1",
+          "target": {
+            "source": "S3",
+            "lines": [
+              72,
+              72
+            ]
+          },
+          "mutation": "Replace > with >=",
+          "trigger": "value == limit",
+          "expected": "accept",
+          "tests": [
+            {
+              "source": "S4",
+              "lines": [
+                18,
+                35
+              ]
+            }
+          ],
+          "static_assessment": "Neither existing case distinguishes the mutation.",
+          "verification": {
+            "method": "static",
+            "result": "not_run"
+          }
+        }
+      ],
+      "verify": [
+        "Run the boundary test against the original and isolated mutant."
+      ],
+      "uncertainty": "Mutation was not executed."
+    }
+  ]
+}

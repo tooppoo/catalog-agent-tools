@@ -1,0 +1,635 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Minimality review report",
+  "description": "One immutable review snapshot. Consumers must also check identifier uniqueness, reference resolution, ordered line ranges, and correspondence to the reviewed snapshot; JSON Schema alone cannot establish these.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Full Git commit ID when available; never invent a revision."
+        },
+        "snapshot": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Describe uncommitted changes, non-Git input, or unavailable revision. Required when no revision is available and for dirty working trees."
+        },
+        "scope": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "scope"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "revision"
+          ]
+        },
+        {
+          "required": [
+            "snapshot"
+          ]
+        }
+      ]
+    },
+    "requirements": {
+      "type": "object",
+      "patternProperties": {
+        "^R[1-9][0-9]*$": {
+          "$ref": "#/$defs/requirement"
+        }
+      },
+      "additionalProperties": false
+    },
+    "sources": {
+      "type": "object",
+      "patternProperties": {
+        "^S[1-9][0-9]*$": {
+          "$ref": "#/$defs/source"
+        }
+      },
+      "additionalProperties": false
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "minimality": {
+          "$ref": "#/$defs/check"
+        },
+        "duplication": {
+          "$ref": "#/$defs/check"
+        },
+        "structural_simplification": {
+          "$ref": "#/$defs/check"
+        },
+        "boundary_values": {
+          "$ref": "#/$defs/check"
+        },
+        "decision_table": {
+          "$ref": "#/$defs/check"
+        },
+        "state_and_invariants": {
+          "$ref": "#/$defs/check"
+        },
+        "mutation": {
+          "$ref": "#/$defs/check"
+        },
+        "test_minimality": {
+          "$ref": "#/$defs/check"
+        },
+        "documentation": {
+          "$ref": "#/$defs/check"
+        },
+        "procedures": {
+          "$ref": "#/$defs/check"
+        }
+      },
+      "required": [
+        "minimality",
+        "duplication",
+        "structural_simplification",
+        "boundary_values",
+        "decision_table",
+        "state_and_invariants",
+        "mutation",
+        "test_minimality",
+        "documentation",
+        "procedures"
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "target",
+    "requirements",
+    "sources",
+    "checks",
+    "findings"
+  ],
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "file",
+            "url",
+            "request",
+            "artifact"
+          ]
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Repository-relative path, exact URL, request locator, or evidence artifact locator."
+        }
+      },
+      "required": [
+        "kind",
+        "location"
+      ]
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^S[1-9][0-9]*$"
+        },
+        "lines": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "integer",
+              "minimum": 1
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Inclusive 1-based start and end lines; omit when unavailable or inapplicable."
+        }
+      },
+      "required": [
+        "source"
+      ]
+    },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "established",
+            "uncertain"
+          ],
+          "description": "Uncertain requirements are questions, not established contracts."
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/location"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "description",
+        "basis",
+        "refs"
+      ]
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "partial",
+            "not_run",
+            "not_applicable"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "partial",
+                  "not_run",
+                  "not_applicable"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "reason"
+            ]
+          }
+        }
+      ]
+    },
+    "proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "delete",
+            "reuse",
+            "consolidate",
+            "simplify",
+            "restructure",
+            "automate",
+            "reference",
+            "generate",
+            "fix",
+            "add",
+            "clarify"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "action",
+        "description"
+      ]
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "type": "string",
+          "enum": [
+            "static",
+            "test",
+            "mutation",
+            "pbt",
+            "formal",
+            "none"
+          ]
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "detected",
+            "undetected",
+            "inconclusive",
+            "not_run"
+          ],
+          "description": "Detected/undetected are actual execution outcomes for the specified fault; inconclusive includes execution failure."
+        },
+        "command": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact executed command, sanitized of secrets."
+        },
+        "tool_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exit_code": {
+          "type": "integer"
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/location"
+          },
+          "minItems": 1
+        },
+        "observation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Actual outcome, scope, baseline, or reason no conclusion was reached."
+        }
+      },
+      "required": [
+        "method",
+        "result"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "enum": [
+                  "static",
+                  "none"
+                ]
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "result": {
+                "const": "not_run"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "command"
+                  ]
+                },
+                {
+                  "required": [
+                    "exit_code"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "result": {
+                "enum": [
+                  "detected",
+                  "undetected",
+                  "inconclusive"
+                ]
+              }
+            },
+            "required": [
+              "result"
+            ]
+          },
+          "then": {
+            "required": [
+              "observation",
+              "refs"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "result": {
+                "const": "not_run"
+              }
+            },
+            "required": [
+              "result"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "command"
+                  ]
+                },
+                {
+                  "required": [
+                    "exit_code"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "fault": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^M[1-9][0-9]*$"
+        },
+        "requirement": {
+          "type": "string",
+          "pattern": "^R[1-9][0-9]*$"
+        },
+        "target": {
+          "$ref": "#/$defs/location"
+        },
+        "mutation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Specific plausible erroneous change or fault."
+        },
+        "trigger": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Concrete reachable input/state or reproduction."
+        },
+        "expected": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Required observable outcome."
+        },
+        "tests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/location"
+          },
+          "minItems": 1
+        },
+        "static_assessment": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Reasoned estimate of test detection; never an execution result."
+        },
+        "reachability": {
+          "type": "string",
+          "enum": [
+            "reachable",
+            "unreachable",
+            "unknown"
+          ]
+        },
+        "equivalence": {
+          "type": "string",
+          "enum": [
+            "non_equivalent",
+            "equivalent",
+            "unknown"
+          ]
+        },
+        "qualification": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Evidence or reasoning supporting reachability/equivalence when asserted."
+        },
+        "verification": {
+          "$ref": "#/$defs/verification"
+        }
+      },
+      "required": [
+        "id",
+        "requirement",
+        "target",
+        "mutation",
+        "trigger",
+        "expected",
+        "verification"
+      ]
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^F[1-9][0-9]*$"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "unnecessary",
+            "overdesign",
+            "duplication",
+            "complexity",
+            "defect",
+            "verification_gap",
+            "redundant_test",
+            "documentation_drift",
+            "manual_procedure",
+            "requirement_gap"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low",
+            "info"
+          ],
+          "description": "Assess actual consequence, not change size or style."
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^R[1-9][0-9]*$"
+          },
+          "minItems": 1
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/location"
+          },
+          "minItems": 1
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Observed fact or concrete code relationship, not a hypothesis."
+        },
+        "problem": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Interpretation and why the evidence matters."
+        },
+        "impact": {
+          "type": "string",
+          "minLength": 1
+        },
+        "proposal": {
+          "$ref": "#/$defs/proposal"
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "proposal": {
+                "$ref": "#/$defs/proposal"
+              },
+              "tradeoff": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "proposal",
+              "tradeoff"
+            ]
+          },
+          "minItems": 1
+        },
+        "reduction": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Qualitative or supported quantitative change in implementation/verification burden."
+        },
+        "verify": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "faults": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fault"
+          },
+          "minItems": 1
+        },
+        "uncertainty": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "category",
+        "severity",
+        "requirements",
+        "refs",
+        "evidence",
+        "problem",
+        "proposal"
+      ]
+    }
+  }
+}
