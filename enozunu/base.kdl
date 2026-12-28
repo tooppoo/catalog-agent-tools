@@ -31,6 +31,12 @@ enozunu config-version=1 {
         }
       }
 
+      skill "minimality-review" {
+        url "https://github.com/tooppoo/catalog-agent-tools"
+        branch "main"
+        path "common/skills/minimality-review"
+      }
+  
       skill "property-based-testing" {
         git {
           url "https://github.com/tooppoo/catalog-agent-tools"
