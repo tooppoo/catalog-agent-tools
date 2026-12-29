@@ -35,30 +35,7 @@
 
 ## Review
 
-When reviewing code at the request of another AI agent, please focus on the following perspectives:
-
-- Minimality of the design and implementation relative to the requirements and use cases, and suppression of over-engineering or over-implementation.
-- Searching for error cases that can actually be detected through boundary values, decision tables, and mutation testing, as well as the presence of test implementations capable of detecting them.
-- Eliminating duplication between documentation and implementation. Prioritize the implementation and include only references in the documentation.
-- Proposing scripts or commands for procedure manuals.
-- Searching for edge cases and corner cases based on actual requirements and use cases, rather than assumptions.
-- Considering structuring when there are multiple conditional branches or combinations:
-  - Table Driven Design
-  - Strategy Pattern
-  - Composite Pattern
-  - Decorator Pattern
-  - Visitor Pattern
-  - Bridge Pattern
-  - Lazy Binding
-    - Changing from function calls to method calls
-    - Ad hoc polymorphism
-- Considering structuring when dependencies or calls between modules are complex:
-  - Mediator Pattern
-  - Facade Pattern
-- Checking for duplication with surrounding implementations and considering countermeasures:
-  - Creating common helpers
-  - Automatic and bulk generation by implementing code generators
-  - Building internal DSLs
+Use the `minimality-review` Skill for substantive software reviews, including requests from other agents. If the Skill is unavailable, retain the following principles: assess the smallest sufficient design against actual requirements and use cases; identify concrete faults and whether tests detect them; reduce unnecessary coupling, duplicated knowledge, and manual procedures without sacrificing required behavior or assurance. Report evidence and uncertainty rather than speculative findings.
 
 ## Pull Request
 
