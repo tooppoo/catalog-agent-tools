@@ -1,0 +1,215 @@
+// Software development Skills and principles; combine with a source of root instructions.
+enozunu config-version=1 {
+  provider {
+    skills {
+      skill "cli-design" {
+        local {
+          path "../common/skills/cli-design"
+        }
+      }
+
+      skill "minimality-review" {
+        local {
+          path "../common/skills/minimality-review"
+        }
+      }
+
+      skill "property-based-testing" {
+        local {
+          path "../common/skills/property-based-testing"
+        }
+      }
+
+      skill "no-comments" {
+        local {
+          path "../common/skills/no-comments"
+        }
+      }
+
+      skill "principle-laziness-protocol" {
+        git {
+          url "https://github.com/cursor/plugins"
+          branch "main"
+          path "pstack/skills/principle-laziness-protocol"
+        }
+      }
+
+      skill "principle-subtract-before-you-add" {
+        git {
+          url "https://github.com/cursor/plugins"
+          branch "main"
+          path "pstack/skills/principle-subtract-before-you-add"
+        }
+      }
+
+      skill "principle-encode-lessons-in-structure" {
+        git {
+          url "https://github.com/cursor/plugins"
+          branch "main"
+          path "pstack/skills/principle-encode-lessons-in-structure"
+        }
+      }
+
+      skill "principle-test-behavior-not-implementation" {
+        git {
+          url "https://github.com/cursor/plugins"
+          branch "main"
+          path "pstack/skills/principle-test-behavior-not-implementation"
+        }
+      }
+
+      skill "principle-sequence-verifiable-units" {
+        git {
+          url "https://github.com/cursor/plugins"
+          branch "main"
+          path "pstack/skills/principle-sequence-verifiable-units"
+        }
+      }
+
+      skill "principle-prove-it-works" {
+        git {
+          url "https://github.com/cursor/plugins"
+          branch "main"
+          path "pstack/skills/principle-prove-it-works"
+        }
+      }
+
+      skill "principle-model-the-domain" {
+        git {
+          url "https://github.com/cursor/plugins"
+          branch "main"
+          path "pstack/skills/principle-model-the-domain"
+        }
+      }
+
+      skill "principle-type-system-discipline" {
+        git {
+          url "https://github.com/cursor/plugins"
+          branch "main"
+          path "pstack/skills/principle-type-system-discipline"
+        }
+      }
+    }
+  }
+
+  consumer {
+    claude {
+      use-skills "cli-design" {
+        when "designing, modifying, or reviewing CLI interfaces"
+      }
+
+      use-skills "minimality-review" {
+        when "performing a substantive review of software requirements, design, implementation, tests, or documentation, including reviews requested by another agent"
+      }
+
+      use-skills "property-based-testing" {
+        when "verifying behavior governed by invariants, general properties, or stateful operation sequences"
+      }
+
+      use-skills "no-comments" {
+        when "implementing or refactoring software, or reviewing source-code comments and their underlying constraints"
+      }
+
+      use-skills "principle-laziness-protocol" {
+        when "designing, implementing, or refactoring software"
+      }
+
+      use-skills "principle-subtract-before-you-add" {
+        when "extending or restructuring existing software"
+      }
+
+      use-skills "principle-encode-lessons-in-structure" {
+        when "enforcing a constraint or addressing a recurring mistake"
+      }
+
+      use-skills "principle-test-behavior-not-implementation" {
+        when "writing, modifying, or reviewing tests"
+      }
+
+      use-skills "principle-sequence-verifiable-units" {
+        when "planning or performing multi-step changes"
+      }
+
+      use-skills "principle-prove-it-works" {
+        when "about to report task completion"
+      }
+
+      use-skills "principle-model-the-domain" {
+        when "designing domain models or stateful logic"
+      }
+
+      use-skills "principle-type-system-discipline" {
+        when "designing or modifying statically typed code"
+      }
+
+      // Enable direct invocation of the selected upstream principles/workflow in Claude.
+
+      override-skill "principle-laziness-protocol" {
+        frontmatter "SKILL.md" {
+          remove "disable-model-invocation" {
+            expect #true
+          }
+        }
+      }
+
+      override-skill "principle-subtract-before-you-add" {
+        frontmatter "SKILL.md" {
+          remove "disable-model-invocation" {
+            expect #true
+          }
+        }
+      }
+
+      override-skill "principle-encode-lessons-in-structure" {
+        frontmatter "SKILL.md" {
+          remove "disable-model-invocation" {
+            expect #true
+          }
+        }
+      }
+
+      override-skill "principle-test-behavior-not-implementation" {
+        frontmatter "SKILL.md" {
+          remove "disable-model-invocation" {
+            expect #true
+          }
+        }
+      }
+
+      override-skill "principle-sequence-verifiable-units" {
+        frontmatter "SKILL.md" {
+          remove "disable-model-invocation" {
+            expect #true
+          }
+        }
+      }
+
+      override-skill "principle-prove-it-works" {
+        frontmatter "SKILL.md" {
+          remove "disable-model-invocation" {
+            expect #true
+          }
+        }
+      }
+
+      override-skill "principle-model-the-domain" {
+        frontmatter "SKILL.md" {
+          remove "disable-model-invocation" {
+            expect #true
+          }
+        }
+      }
+
+      override-skill "principle-type-system-discipline" {
+        frontmatter "SKILL.md" {
+          remove "disable-model-invocation" {
+            expect #true
+          }
+        }
+      }
+    }
+    codex {
+      use-same-skills "claude"
+    }
+  }
+}
