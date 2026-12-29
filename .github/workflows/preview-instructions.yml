@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - 'instructions/**'
-      - 'enozunu/base.kdl'
+      - 'enozunu/**'
       - 'common/skills/**'
       - 'tests/test_cli_feedback.py'
       - 'tests/test_model_exploration.py'
@@ -13,7 +13,7 @@ on:
     branches: [main]
     paths:
       - 'instructions/**'
-      - 'enozunu/base.kdl'
+      - 'enozunu/**'
       - 'common/skills/**'
       - 'tests/test_cli_feedback.py'
       - 'tests/test_model_exploration.py'
@@ -24,7 +24,7 @@ permissions:
   contents: read
 
 jobs:
-  preview:
+  tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -37,30 +37,163 @@ jobs:
       - name: Test model-exploration result filters
         run: python3 -m unittest discover -s tests -p 'test_model_exploration.py' -v
 
+  preview:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: collaboration
+            manifests: base.kdl
+            custom: true
+            shared: false
+            software: false
+            tools: false
+            cli_feedback: false
+            skill_feedback: false
+          - profile: cli-feedback-only
+            manifests: base.kdl feedback/cli.kdl
+            custom: true
+            shared: false
+            software: false
+            tools: false
+            cli_feedback: true
+            skill_feedback: false
+          - profile: skill-feedback-only
+            manifests: base.kdl feedback/skill.kdl
+            custom: true
+            shared: false
+            software: false
+            tools: false
+            cli_feedback: false
+            skill_feedback: true
+          - profile: software
+            manifests: base.kdl software.kdl instructions.kdl
+            custom: false
+            shared: true
+            software: true
+            tools: false
+            cli_feedback: false
+            skill_feedback: false
+          - profile: all
+            manifests: base.kdl software.kdl tools/git-kura.kdl tools/reportage.kdl instructions.kdl feedback/cli.kdl feedback/skill.kdl
+            custom: false
+            shared: true
+            software: true
+            tools: true
+            cli_feedback: true
+            skill_feedback: true
+          - profile: appended-instructions
+            manifests: base.kdl software.kdl instructions.kdl
+            custom: true
+            shared: true
+            software: true
+            tools: false
+            cli_feedback: false
+            skill_feedback: false
+    name: Preview (${{ matrix.profile }})
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
       - uses: tooppoo/enozunu-actions/setup@51a11efc87e3e631607dd87eb042cc2af717f9af
         with:
-          version: '0.7.0'
+          version: '0.10.0'
 
-      - name: Prepare manifest from the checked-out catalog
+      - name: Prepare example project manifest
+        shell: bash
+        env:
+          MANIFESTS: ${{ matrix.manifests }}
+          CUSTOM: ${{ matrix.custom }}
         run: |
-          # Resolve this catalog's own sources from the checkout, not main.
-          # Keep the upstream sources and consumer selections unchanged.
+          set -euo pipefail
+          {
+            echo 'enozunu config-version=1 {'
+            echo '  extends {'
+            for manifest in $MANIFESTS; do
+              printf '    local { path "enozunu/%s"; }\n' "$manifest"
+            done
+            echo '  }'
+            if [[ "$CUSTOM" == true ]]; then
+              cat <<'KDL'
+            provider {
+              instructions {
+                claude { local { path "project-instructions.md"; }; }
+                codex { use-same-instruction "claude"; }
+              }
+            }
+          KDL
+            fi
+            echo '}'
+          } > enozunu.kdl
+          printf '# Project-specific instructions\n' > project-instructions.md
+
+      - name: Validate and generate instructions
+        run: |
+          enozunu validate
+          enozunu summon
+          enozunu summon --frozen
+
+      - name: Check composed selections and instructions
+        env:
+          CUSTOM: ${{ matrix.custom }}
+          SHARED: ${{ matrix.shared }}
+          SOFTWARE: ${{ matrix.software }}
+          TOOLS: ${{ matrix.tools }}
+          CLI_FEEDBACK: ${{ matrix.cli_feedback }}
+          SKILL_FEEDBACK: ${{ matrix.skill_feedback }}
+        run: |
           python3 - <<'PY'
-          import re
+          import os
           from pathlib import Path
 
-          manifest = Path("enozunu/base.kdl").read_text(encoding="utf-8")
-          manifest = re.sub(
-              r'git \{\n[ \t]+url "https://github\.com/tooppoo/catalog-agent-tools"\n'
-              r'[ \t]+branch "main"\n([ \t]+path "[^"]+")\n([ \t]+)\}',
-              r'local {\n\1\n\2}',
-              manifest,
-          )
-          Path("enozunu.kdl").write_text(manifest, encoding="utf-8")
-          PY
+          def enabled(name):
+              return os.environ[name] == "true"
 
-      - name: Generate instructions
-        run: enozunu summon
+          expected = {
+              "documentation", "grilling", "why", "no-prose",
+          }
+          if enabled("CLI_FEEDBACK"):
+              expected.add("cli-feedback")
+          if enabled("SKILL_FEEDBACK"):
+              expected.add("skill-feedback")
+          if enabled("SOFTWARE"):
+              expected.update({
+                  "cli-design", "minimality-review", "property-based-testing", "no-comments",
+                  "principle-laziness-protocol", "principle-subtract-before-you-add",
+                  "principle-encode-lessons-in-structure", "principle-test-behavior-not-implementation",
+                  "principle-sequence-verifiable-units", "principle-prove-it-works",
+                  "principle-model-the-domain", "principle-type-system-discipline",
+              })
+          if enabled("TOOLS"):
+              expected.update({"git-kura", "reportage"})
+
+          shared = Path("instructions/base.md").read_text().rstrip("\n")
+          custom = "# Project-specific instructions"
+          for root, instructions in [
+              (Path(".claude/skills"), Path("CLAUDE.md")),
+              (Path(".agents/skills"), Path("AGENTS.md")),
+          ]:
+              actual = {file.parent.name for file in root.glob("*/SKILL.md")}
+              assert actual == expected, (root, actual, expected)
+              text = instructions.read_text()
+              assert (shared in text) == enabled("SHARED"), instructions
+              assert (custom in text) == enabled("CUSTOM"), instructions
+              if enabled("SHARED") and enabled("CUSTOM"):
+                  assert text.index(shared) < text.index(custom), instructions
+              for skill in expected:
+                  assert text.count(f"always use the `{skill}` skill.") == 1, (instructions, skill)
+              for skill in ("cli-feedback", "skill-feedback"):
+                  assert text.count(f"always use the `{skill}` skill.") == int(skill in expected), (instructions, skill)
+                  if skill not in expected:
+                      assert f"`{skill}`" not in text, (instructions, skill)
+              if enabled("SOFTWARE"):
+                  for file in ("SKILL.md", "LICENSE"):
+                      assert (root / "no-comments" / file).read_bytes() == (
+                          Path("common/skills/no-comments") / file
+                      ).read_bytes()
+          PY
 
       - name: Show CLAUDE.md
         run: cat CLAUDE.md

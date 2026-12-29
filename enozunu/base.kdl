@@ -1,81 +1,16 @@
-// Copy to a project's enozunu.kdl and commit the resolved enozunu.lock.json.
-// Claude and Codex share the default selection. Keep providers and consumers
-// aligned when adapting it to a project.
-// pstack principles are included for host-level evaluation; successful
-// materialization does not establish autonomous invocation or adherence.
-// Coupled pstack workflows require the upstream plugin or a dependency-complete setup.
+// Project-independent collaboration Skills; combine with a source of root instructions.
 enozunu config-version=1 {
   provider {
     skills {
-      skill "cli-design" {
-        git {
-          url "https://github.com/tooppoo/catalog-agent-tools"
-          branch "main"
-          path "common/skills/cli-design"
-        }
-      }
-
-      skill "cli-feedback" {
-        git {
-          url "https://github.com/tooppoo/catalog-agent-tools"
-          branch "main"
-          path "common/skills/cli-feedback"
-        }
-      }
-
-      skill "skill-feedback" {
-        git {
-          url "https://github.com/tooppoo/catalog-agent-tools"
-          branch "main"
-          path "common/skills/skill-feedback"
-        }
-      }
-
-      skill "minimality-review" {
-        git {
-          url "https://github.com/tooppoo/catalog-agent-tools"
-          branch "main"
-          path "common/skills/minimality-review"
-        }
-      }
-  
-      skill "property-based-testing" {
-        git {
-          url "https://github.com/tooppoo/catalog-agent-tools"
-          branch "main"
-          path "common/skills/property-based-testing"
-        }
-      }
-
-      skill "reportage" {
-        git {
-          url "https://github.com/tooppoo/reportage"
-          branch "main"
-          path "ai/skills/reportage"
-        }
-      }
-
       skill "documentation" {
-        git {
-          url "https://github.com/tooppoo/catalog-agent-tools"
-          branch "main"
-          path "common/skills/documentation"
+        local {
+          path "../common/skills/documentation"
         }
       }
 
-      skill "no-comments" {
-        git {
-          url "https://github.com/tooppoo/catalog-agent-tools"
-          branch "main"
-          path "common/skills/no-comments"
-        }
-      }
-      
       skill "no-prose" {
-        git {
-          url "https://github.com/tooppoo/catalog-agent-tools"
-          branch "main"
-          path "common/skills/no-prose"
+        local {
+          path "../common/skills/no-prose"
         }
       }
 
@@ -87,14 +22,6 @@ enozunu config-version=1 {
         }
       }
 
-      skill "git-kura" {
-        git {
-          url "https://github.com/tooppoo/git-kura"
-          branch "main"
-          path "tools/skills/claude"
-        }
-      }
-
       skill "grilling" {
         git {
           url "https://github.com/mattpocock/skills"
@@ -102,123 +29,13 @@ enozunu config-version=1 {
           path "skills/productivity/grilling"
         }
       }
-
-      skill "principle-laziness-protocol" {
-        git {
-          url "https://github.com/cursor/plugins"
-          branch "main"
-          path "pstack/skills/principle-laziness-protocol"
-        }
-      }
-
-      skill "principle-subtract-before-you-add" {
-        git {
-          url "https://github.com/cursor/plugins"
-          branch "main"
-          path "pstack/skills/principle-subtract-before-you-add"
-        }
-      }
-
-      skill "principle-encode-lessons-in-structure" {
-        git {
-          url "https://github.com/cursor/plugins"
-          branch "main"
-          path "pstack/skills/principle-encode-lessons-in-structure"
-        }
-      }
-
-      skill "principle-test-behavior-not-implementation" {
-        git {
-          url "https://github.com/cursor/plugins"
-          branch "main"
-          path "pstack/skills/principle-test-behavior-not-implementation"
-        }
-      }
-
-      skill "principle-sequence-verifiable-units" {
-        git {
-          url "https://github.com/cursor/plugins"
-          branch "main"
-          path "pstack/skills/principle-sequence-verifiable-units"
-        }
-      }
-
-      skill "principle-prove-it-works" {
-        git {
-          url "https://github.com/cursor/plugins"
-          branch "main"
-          path "pstack/skills/principle-prove-it-works"
-        }
-      }
-
-      skill "principle-model-the-domain" {
-        git {
-          url "https://github.com/cursor/plugins"
-          branch "main"
-          path "pstack/skills/principle-model-the-domain"
-        }
-      }
-
-      skill "principle-type-system-discipline" {
-        git {
-          url "https://github.com/cursor/plugins"
-          branch "main"
-          path "pstack/skills/principle-type-system-discipline"
-        }
-      }
-    }
-
-    // Root instructions are enabled for the consumers below. This transfers
-    // ownership of their root instruction files to enozunu.
-    // Merge existing project-specific instructions into a base first.
-    instructions {
-      claude {
-        git {
-          url "https://github.com/tooppoo/catalog-agent-tools"
-          branch "main"
-          path "instructions/base.md"
-        }
-      }
-      codex {
-        use-same-instruction "claude"
-      }
     }
   }
 
-  // Default selection: adapt to the project. If managing root instructions
-  // separately, remove provider.instructions and the when rules.
   consumer {
     claude {
       use-skills "grilling" {
         when "requirements or consequential design decisions need clarification or stress-testing"
-      }
-
-      use-skills "git-kura" {
-        when "reviewing or changing files in a git-kura-managed repository"
-      }
-
-      use-skills "cli-design" {
-        when "designing, modifying, or reviewing CLI interfaces"
-      }
-
-      use-skills "cli-feedback" {
-        when "encountering noteworthy CLI behavior, or completing a task in which a CLI was used, whether or not a Skill was involved"
-      }
-
-      use-skills "skill-feedback" {
-        when "encountering noteworthy behavior while using another Skill, or completing a task in which another Skill was used"
-      }
-
-      use-skills "minimality-review" {
-        when "performing a substantive review of software requirements, design, implementation, tests, or documentation, including reviews requested by another agent"
-      }
-
-      use-skills "property-based-testing" {
-        when "verifying behavior governed by invariants, general properties, or stateful operation sequences"
-      }
-
-      use-skills "reportage" {
-        when "designing, implementing, reviewing, or diagnosing reportage scenarios and evidence"
       }
 
       use-skills "documentation" {
@@ -228,113 +45,14 @@ enozunu config-version=1 {
       use-skills "why" {
         when "investigating historical design rationale, regressions, or recorded trade-offs"
       }
-      use-skills "no-comments" {
-        when "implementing or refactoring software, or reviewing source-code comments and their underlying constraints"
-      }
+
       use-skills "no-prose" {
         when "a no-prose audit is explicitly requested"
       }
 
-      use-skills "principle-laziness-protocol" {
-        when "designing, implementing, or refactoring software"
-      }
+      // Enable direct invocation of the selected upstream principles/workflow in Claude.
 
-      use-skills "principle-subtract-before-you-add" {
-        when "extending or restructuring existing software"
-      }
-
-      use-skills "principle-encode-lessons-in-structure" {
-        when "enforcing a constraint or addressing a recurring mistake"
-      }
-
-      use-skills "principle-test-behavior-not-implementation" {
-        when "writing, modifying, or reviewing tests"
-      }
-
-      use-skills "principle-sequence-verifiable-units" {
-        when "planning or performing multi-step changes"
-      }
-
-      use-skills "principle-prove-it-works" {
-        when "about to report task completion"
-      }
-
-      use-skills "principle-model-the-domain" {
-        when "designing domain models or stateful logic"
-      }
-
-      use-skills "principle-type-system-discipline" {
-        when "designing or modifying statically typed code"
-      }
-
-      // Enable direct historical investigation without poteto-mode.
       override-skill "why" {
-        frontmatter "SKILL.md" {
-          remove "disable-model-invocation" {
-            expect #true
-          }
-        }
-      }
-
-      // pstack routes these principles through poteto-mode upstream.
-      // This consumer selects them directly, so remove the native invocation restriction.
-      override-skill "principle-laziness-protocol" {
-        frontmatter "SKILL.md" {
-          remove "disable-model-invocation" {
-            expect #true
-          }
-        }
-      }
-
-      override-skill "principle-subtract-before-you-add" {
-        frontmatter "SKILL.md" {
-          remove "disable-model-invocation" {
-            expect #true
-          }
-        }
-      }
-
-      override-skill "principle-encode-lessons-in-structure" {
-        frontmatter "SKILL.md" {
-          remove "disable-model-invocation" {
-            expect #true
-          }
-        }
-      }
-
-      override-skill "principle-test-behavior-not-implementation" {
-        frontmatter "SKILL.md" {
-          remove "disable-model-invocation" {
-            expect #true
-          }
-        }
-      }
-
-      override-skill "principle-sequence-verifiable-units" {
-        frontmatter "SKILL.md" {
-          remove "disable-model-invocation" {
-            expect #true
-          }
-        }
-      }
-
-      override-skill "principle-prove-it-works" {
-        frontmatter "SKILL.md" {
-          remove "disable-model-invocation" {
-            expect #true
-          }
-        }
-      }
-
-      override-skill "principle-model-the-domain" {
-        frontmatter "SKILL.md" {
-          remove "disable-model-invocation" {
-            expect #true
-          }
-        }
-      }
-
-      override-skill "principle-type-system-discipline" {
         frontmatter "SKILL.md" {
           remove "disable-model-invocation" {
             expect #true

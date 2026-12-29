@@ -1,0 +1,25 @@
+// Reportage integration; select only in projects that use reportage.
+enozunu config-version=1 {
+  provider {
+    skills {
+      skill "reportage" {
+        git {
+          url "https://github.com/tooppoo/reportage"
+          branch "main"
+          path "ai/skills/reportage"
+        }
+      }
+    }
+  }
+
+  consumer {
+    claude {
+      use-skills "reportage" {
+        when "designing, implementing, reviewing, or diagnosing reportage scenarios and evidence"
+      }
+    }
+    codex {
+      use-same-skills "claude"
+    }
+  }
+}

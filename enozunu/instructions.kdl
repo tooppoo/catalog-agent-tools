@@ -1,0 +1,15 @@
+// Optional shared development instructions. Combine with one or more Skill sets.
+enozunu config-version=1 {
+  provider {
+    instructions {
+      claude {
+        local {
+          path "../instructions/base.md"
+        }
+      }
+      codex {
+        use-same-instruction "claude"
+      }
+    }
+  }
+}

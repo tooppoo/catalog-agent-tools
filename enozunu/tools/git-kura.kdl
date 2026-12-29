@@ -1,0 +1,25 @@
+// Git-kura integration; select only in projects that use git-kura.
+enozunu config-version=1 {
+  provider {
+    skills {
+      skill "git-kura" {
+        git {
+          url "https://github.com/tooppoo/git-kura"
+          branch "main"
+          path "tools/skills/claude"
+        }
+      }
+    }
+  }
+
+  consumer {
+    claude {
+      use-skills "git-kura" {
+        when "reviewing or changing files in a git-kura-managed repository"
+      }
+    }
+    codex {
+      use-same-skills "claude"
+    }
+  }
+}

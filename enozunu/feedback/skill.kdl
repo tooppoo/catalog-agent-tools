@@ -1,0 +1,22 @@
+enozunu config-version=1 {
+  provider {
+    skills {
+      skill "skill-feedback" {
+        local {
+          path "../../common/skills/skill-feedback"
+        }
+      }
+    }
+  }
+
+  consumer {
+    claude {
+      use-skills "skill-feedback" {
+        when "encountering noteworthy behavior while using another Skill, or completing a task in which another Skill was used"
+      }
+    }
+    codex {
+      use-same-skills "claude"
+    }
+  }
+}
