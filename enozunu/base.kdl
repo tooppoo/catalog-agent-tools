@@ -32,9 +32,11 @@ enozunu config-version=1 {
       }
 
       skill "minimality-review" {
-        url "https://github.com/tooppoo/catalog-agent-tools"
-        branch "main"
-        path "common/skills/minimality-review"
+        git {
+          url "https://github.com/tooppoo/catalog-agent-tools"
+          branch "main"
+          path "common/skills/minimality-review"
+        }
       }
   
       skill "property-based-testing" {
@@ -205,6 +207,10 @@ enozunu config-version=1 {
 
       use-skills "skill-feedback" {
         when "encountering noteworthy behavior while using another Skill, or completing a task in which another Skill was used"
+      }
+
+      use-skills "minimality-review" {
+        when "performing a substantive review of software requirements, design, implementation, tests, or documentation, including reviews requested by another agent"
       }
 
       use-skills "property-based-testing" {
