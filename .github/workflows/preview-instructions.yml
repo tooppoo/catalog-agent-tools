@@ -49,24 +49,48 @@ jobs:
             shared: false
             software: false
             tools: false
+            cli_feedback: false
+            skill_feedback: false
+          - profile: cli-feedback-only
+            manifests: base.kdl feedback/cli.kdl
+            custom: true
+            shared: false
+            software: false
+            tools: false
+            cli_feedback: true
+            skill_feedback: false
+          - profile: skill-feedback-only
+            manifests: base.kdl feedback/skill.kdl
+            custom: true
+            shared: false
+            software: false
+            tools: false
+            cli_feedback: false
+            skill_feedback: true
           - profile: software
             manifests: base.kdl software.kdl instructions.kdl
             custom: false
             shared: true
             software: true
             tools: false
+            cli_feedback: false
+            skill_feedback: false
           - profile: all
-            manifests: base.kdl software.kdl tools/git-kura.kdl tools/reportage.kdl instructions.kdl
+            manifests: base.kdl software.kdl tools/git-kura.kdl tools/reportage.kdl instructions.kdl feedback/cli.kdl feedback/skill.kdl
             custom: false
             shared: true
             software: true
             tools: true
+            cli_feedback: true
+            skill_feedback: true
           - profile: appended-instructions
             manifests: base.kdl software.kdl instructions.kdl
             custom: true
             shared: true
             software: true
             tools: false
+            cli_feedback: false
+            skill_feedback: false
     name: Preview (${{ matrix.profile }})
     steps:
       - uses: actions/checkout@v6
@@ -117,6 +141,8 @@ jobs:
           SHARED: ${{ matrix.shared }}
           SOFTWARE: ${{ matrix.software }}
           TOOLS: ${{ matrix.tools }}
+          CLI_FEEDBACK: ${{ matrix.cli_feedback }}
+          SKILL_FEEDBACK: ${{ matrix.skill_feedback }}
         run: |
           python3 - <<'PY'
           import os
@@ -126,9 +152,12 @@ jobs:
               return os.environ[name] == "true"
 
           expected = {
-              "cli-feedback", "skill-feedback", "documentation",
-              "grilling", "why", "no-prose",
+              "documentation", "grilling", "why", "no-prose",
           }
+          if enabled("CLI_FEEDBACK"):
+              expected.add("cli-feedback")
+          if enabled("SKILL_FEEDBACK"):
+              expected.add("skill-feedback")
           if enabled("SOFTWARE"):
               expected.update({
                   "cli-design", "minimality-review", "property-based-testing", "no-comments",
@@ -155,6 +184,10 @@ jobs:
                   assert text.index(shared) < text.index(custom), instructions
               for skill in expected:
                   assert text.count(f"always use the `{skill}` skill.") == 1, (instructions, skill)
+              for skill in ("cli-feedback", "skill-feedback"):
+                  assert text.count(f"always use the `{skill}` skill.") == int(skill in expected), (instructions, skill)
+                  if skill not in expected:
+                      assert f"`{skill}`" not in text, (instructions, skill)
               if enabled("SOFTWARE"):
                   for file in ("SKILL.md", "LICENSE"):
                       assert (root / "no-comments" / file).read_bytes() == (

@@ -2,18 +2,6 @@
 enozunu config-version=1 {
   provider {
     skills {
-      skill "cli-feedback" {
-        local {
-          path "../common/skills/cli-feedback"
-        }
-      }
-
-      skill "skill-feedback" {
-        local {
-          path "../common/skills/skill-feedback"
-        }
-      }
-
       skill "documentation" {
         local {
           path "../common/skills/documentation"
@@ -48,14 +36,6 @@ enozunu config-version=1 {
     claude {
       use-skills "grilling" {
         when "requirements or consequential design decisions need clarification or stress-testing"
-      }
-
-      use-skills "cli-feedback" {
-        when "encountering noteworthy CLI behavior, or completing a task in which a CLI was used, whether or not a Skill was involved"
-      }
-
-      use-skills "skill-feedback" {
-        when "encountering noteworthy behavior while using another Skill, or completing a task in which another Skill was used"
       }
 
       use-skills "documentation" {

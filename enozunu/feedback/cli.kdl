@@ -1,0 +1,22 @@
+enozunu config-version=1 {
+  provider {
+    skills {
+      skill "cli-feedback" {
+        local {
+          path "../../common/skills/cli-feedback"
+        }
+      }
+    }
+  }
+
+  consumer {
+    claude {
+      use-skills "cli-feedback" {
+        when "encountering noteworthy CLI behavior, or completing a task in which a CLI was used, whether or not a Skill was involved"
+      }
+    }
+    codex {
+      use-same-skills "claude"
+    }
+  }
+}
