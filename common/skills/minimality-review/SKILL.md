@@ -15,14 +15,61 @@ Prefer deletion, reuse, consolidation, and simplification before restructuring o
 
 ## Review
 
+The numbered steps are review obligations subject to applicability. Nested technique and fault lists are non-exhaustive prompts for consideration, not mandatory patterns or separate reporting requirements. Consider relevant candidates and report only evidence-backed findings.
+
 1. Identify the actual requirements, use cases, constraints, and authoritative sources independently of the implementation. Trace the target to its revision/snapshot. Distinguish confirmed contracts from inferred or unresolved intent; surface consequential ambiguity as a requirement question rather than an implementation defect. Do not assume undocumented behavior can safely be removed.
 2. Inspect features, configuration, abstractions, states, dependencies, fallback behavior, and error paths. Identify what can be removed, derived, reused, or constrained structurally without losing required behavior. Compare with keeping the current design.
-3. Search surrounding code by purpose and responsibility, not merely syntax. Consolidate duplicated domain rules, knowledge, and operations when they have the same authority and reason to change. Preserve independent contracts, test oracles, legitimate isolation, and distinct responsibilities even if their implementations look alike. Account for added coupling, migration, and interface costs. Consider shared helpers, declarative data, code generation, or internal DSLs for repeated authoritative knowledge or recurring domain structure. Prefer the simplest sufficient existing mechanism; account for the maintenance and verification burden of any new abstraction or generator and preserve independent test oracles.
-4. For multiple conditions, identify feasible decision-table rows, equivalence classes, invariants, state transitions, and interactions. Seek designs that reduce independent verification obligations: table-driven design, strategies, composite, decorator, visitor, bridge, polymorphic dispatch (including method-based dispatch and ad hoc polymorphism where supported by the language), state machines, constrained types, normalization, pure functions, or simpler direct code. Compare multiple concrete alternatives where useful. Show what becomes impossible or independently verifiable and what dispatch, ordering, composition, and integration checks remain. A pattern or function split alone is not a reduction; do not assume independence or eliminate combinations without justification.
-5. Inspect dependency and invocation relationships between modules for unnecessary coupling, circular dependencies, excessive fan-out, duplicated coordination rules, and leaked implementation details. Consider mediator, facade, explicit orchestration, or simpler dependency structures where they reduce independent decisions, change propagation, or verification obligations. Do not merely relocate complexity behind a new interface; account for coordination, ordering, and integration checks that remain.
-6. Derive concrete fault models from established requirements and reachable scenarios: boundary values (including equality), decision-table mistakes, state/transition errors, removed guards, wrong results, error propagation, missing effects, and other meaningful mutations. Identify the trigger and required observable result. For each consequential candidate, inspect the actual assertions, inputs, and exercised behavior to see whether existing tests would distinguish it. Do not equate coverage, a test name, or a passing baseline with fault detection. Unreachable/equivalent faults need a rationale; unknown reachability remains uncertain.
+3. Search surrounding code by purpose and responsibility, not merely syntax. Consolidate duplicated domain rules, knowledge, and operations when they have the same authority and reason to change. Preserve independent contracts, test oracles, legitimate isolation, and distinct responsibilities even if their implementations look alike. Account for added coupling, migration, and interface costs. For repeated authoritative knowledge or recurring domain structure, consider the following candidates. Prefer the simplest sufficient existing mechanism; account for the maintenance and verification burden of any new abstraction or generator and preserve independent test oracles.
+
+   - Shared helpers
+   - Declarative data
+   - Code generation
+   - Internal DSLs
+
+4. For multiple conditions, identify feasible decision-table rows, equivalence classes, invariants, state transitions, and interactions. Seek designs that reduce independent verification obligations. Compare multiple concrete alternatives where useful. Show what becomes impossible or independently verifiable and what dispatch, ordering, composition, and integration checks remain. A pattern or function split alone is not a reduction; do not assume independence or eliminate combinations without justification. Consider:
+
+   - Table-driven design
+   - Strategy
+   - Composite
+   - Decorator
+   - Visitor
+   - Bridge
+   - Polymorphic dispatch (where supported by the language)
+     - Method-based dispatch
+     - Ad hoc polymorphism
+   - State machines
+   - Constrained types
+   - Normalization
+   - Pure functions
+   - Simpler direct code
+
+5. Inspect dependency and invocation relationships between modules for unnecessary coupling, circular dependencies, excessive fan-out, duplicated coordination rules, and leaked implementation details. Do not merely relocate complexity behind a new interface; account for coordination, ordering, and integration checks that remain. Consider the following candidates where they reduce independent decisions, change propagation, or verification obligations:
+
+   - Mediator
+   - Facade
+   - Explicit orchestration
+   - Simpler dependency structures
+
+6. Derive concrete fault models from established requirements and reachable scenarios. Identify the trigger and required observable result. For each consequential candidate, inspect the actual assertions, inputs, and exercised behavior to see whether existing tests would distinguish it. Do not equate coverage, a test name, or a passing baseline with fault detection. Unreachable/equivalent faults need a rationale; unknown reachability remains uncertain. Consider:
+
+   - Boundary values (including equality)
+   - Decision-table mistakes
+   - State/transition errors
+   - Removed guards
+   - Wrong results
+   - Error propagation
+   - Missing effects
+   - Other meaningful mutations
+
 7. Prefer the project's existing tools and smallest relevant verification. If safe and practical, establish a passing baseline and run targeted mutation or other checks in isolated scratch copies; do not alter the reviewed working tree, install dependencies, contact external systems, or weaken checks without authorization. Record actual command, scope, baseline, outcome, and evidence location. A mutant build failure, unrelated failure, timeout, or failed baseline is inconclusive unless it demonstrably detects the specified fault under the contract. Distinguish an observed defect, an empirically detected/undetected mutation, and a static assessment. Never claim execution that did not occur.
-8. Evaluate the minimum sufficient test suite against concrete faults and required assurance. Remove tests of unnecessary behavior only when that behavior can safely go; consolidate overlapping cases or use parameterized tests, independent properties and metamorphic relations, or PBT with meaningful generators and shrinking when beneficial. Compare fault-detection ability, diagnostics, regression value, oracle independence, cost, and residual risk. Retain necessary interface/composition checks. A shared mutation result does not prove two tests equivalent. Do not add PBT or a pattern merely to satisfy a checklist; do not copy the implementation into the oracle.
+8. Evaluate the minimum sufficient test suite against concrete faults and required assurance. Remove tests of unnecessary behavior only when that behavior can safely go. Compare fault-detection ability, diagnostics, regression value, oracle independence, cost, and residual risk. Retain necessary interface/composition checks. A shared mutation result does not prove two tests equivalent. Do not add PBT or a pattern merely to satisfy a checklist; do not copy the implementation into the oracle. Consider where beneficial:
+
+   - Consolidating overlapping cases
+   - Parameterized tests
+   - Independent properties
+   - Metamorphic relations
+   - Property-based testing (PBT) with meaningful generators and shrinking
+
 9. Review documentation and procedures. For facts derivable from implementation, schemas, manifests, help, or executable examples, prefer references or generated views to duplicate prose. Preserve independent requirements, guarantees, rationale, constraints, legal notices, and user-oriented guidance not recoverable from implementation. Replace repeated mechanical steps with existing commands, scripts, or task-runner targets where worthwhile; preserve human decisions and approvals. Do not propose a new wrapper if an existing command suffices.
 
 ## Output contract
