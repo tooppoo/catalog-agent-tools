@@ -8,6 +8,8 @@ The [instruction preview workflow](.github/workflows/preview-instructions.yml) m
 
 The [documentation Skill](common/skills/documentation/SKILL.md) maintains living documentation as a current snapshot. Upstream `why` retrieves historical rationale from the record. The [no-prose Skill](common/skills/no-prose/SKILL.md) is an MIT-licensed adaptation of pstack for agent-facing prose audits and host-independent ablation. It is installed for explicit invocation only; ablation requires an appropriate isolated runner.
 
+The [no-comments Skill](common/skills/no-comments/SKILL.md) is a self-contained MIT-licensed adaptation of pstack for source-code comment review, structural simplification, and constraint enforcement. It replaces the upstream no-comments workflow without requiring pstack agents or other Skills. Existing customized manifests should switch its provider to this catalog.
+
 The [development principles](instructions/base.md) describe the optional approach: minimal design and prose, formal and executable verification, and human review of meaning and assurance.
 
 Existing consumers should migrate `cli-output-design` to `cli-design`, `test-writing` to `property-based-testing` where applicable, and remove selections for retired Skills before updating their source lock. Remove stale generated artifacts explicitly; deselection does not prune them.
