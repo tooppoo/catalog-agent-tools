@@ -33,10 +33,6 @@
 - Prioritize creating a mechanism that generates human-readable views from executable and verifiable artifacts, rather than manually maintaining documentation. Include traceable links to evidence within these views.
 - Prioritize human review of meaning, guarantees, and residual risk. Inspect implementation details when evidence is insufficient.
 
-## Review
-
-Use the `minimality-review` Skill for substantive software reviews, including requests from other agents. If the Skill is unavailable, retain the following principles: assess the smallest sufficient design against actual requirements and use cases; identify concrete faults and whether tests detect them; reduce unnecessary coupling, duplicated knowledge, and manual procedures without sacrificing required behavior or assurance. Report evidence and uncertainty rather than speculative findings.
-
 ## Pull Request
 
 When creating a Pull Request, please illustrate the dependencies between the modified modules and the changes made to each module using Mermaid, and include the diagram in the Pull Request overview.
