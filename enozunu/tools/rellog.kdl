@@ -1,0 +1,27 @@
+// rellog integration; select only in projects that use rellog.
+enozunu config-version=1 {
+  provider {
+    skills {
+      skill "rellog" {
+        git {
+          url "https://github.com/tooppoo/rellog"
+          branch "main"
+          path "skills/rellog"
+        }
+      }
+    }
+  }
+
+  consumer {
+    claude {
+      use-skills "rellog" {
+        when "completing a change whose intent or outcome should be preserved for future releases"
+        when "reviewing, revising, or tracing existing change records"
+        when "selecting changes for a release, drafting or reviewing release notes, or preparing, amending, or checking the readiness of a release"
+      }
+    }
+    codex {
+      use-same-skills "claude"
+    }
+  }
+}
