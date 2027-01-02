@@ -1,18 +1,24 @@
 // Copy to the repository root as review-request.kdl and customize.
 // Replace angle-bracket placeholders before use. Confirm every model and
 // effort value against the actual reviewer runtime; these are not portable.
+
 reviewee "codex" {
     reviewer "claude" {
-        model "opus"
+        model "Opus 5.6"
         effort "high"
         skill "minimality-review"
-        // criterion "Prefer reducing independent verification obligations."
     }
 }
-
 reviewee "claude" {
     reviewer "codex" {
-        model "<codex-model-id>"
+        model "GPT-6.3 Astra"
+        effort "high"
+        skill "minimality-review"
+    }
+}
+reviewee "agy" {
+    reviewer "codex" {
+        model "GPT-6.3 Astra"
         effort "high"
         skill "minimality-review"
     }
