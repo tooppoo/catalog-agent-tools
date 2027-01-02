@@ -160,7 +160,7 @@ jobs:
               expected.add("skill-feedback")
           if enabled("SOFTWARE"):
               expected.update({
-                  "cli-design", "minimality-review", "property-based-testing", "no-comments",
+                  "cli-design", "minimality-review", "review-request", "property-based-testing", "no-comments",
                   "principle-laziness-protocol", "principle-subtract-before-you-add",
                   "principle-encode-lessons-in-structure", "principle-test-behavior-not-implementation",
                   "principle-sequence-verifiable-units", "principle-prove-it-works",
@@ -189,6 +189,10 @@ jobs:
                   if skill not in expected:
                       assert f"`{skill}`" not in text, (instructions, skill)
               if enabled("SOFTWARE"):
+                  for file in ("SKILL.md", "examples/review-request.kdl"):
+                      assert (root / "review-request" / file).read_bytes() == (
+                          Path("common/skills/review-request") / file
+                      ).read_bytes()
                   for file in ("SKILL.md", "LICENSE"):
                       assert (root / "no-comments" / file).read_bytes() == (
                           Path("common/skills/no-comments") / file
