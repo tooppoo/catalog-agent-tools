@@ -1,0 +1,61 @@
+// Project-independent collaboration Skills; combine with a source of root instructions.
+enozunu config-version=1 {
+  provider {
+    skills {
+      skill "japanese-tech-writing" {
+        gist {
+          id "fd287c3133457c4fd8f5601d34aa817d"
+          revision "8f2d57610a73efc97d743c9b0b0ecb1002e09fa4"
+        }
+      }
+      skill "natural-japanese" {
+        git {
+          url "https://github.com/coji/natural-japanese"
+          branch "main"
+          path "skills/natural-japanese"
+        }
+      }
+    }
+    instructions {
+      claude {
+        local {
+          path "./instruction.md"
+        }
+      }
+      codex {
+        use-same-instruction "claude"
+      }
+    }
+  }
+
+  consumer {
+    claude {
+      use-skills "japanese-tech-writing" {
+        when "日本語で文章を書く必要がある"
+      }
+      use-skills "natural-japanese" {
+        when """
+          以下のいずれかに該当する日本語文章を作成・更新し、
+          その自然言語部分が300文字を超える場合に限り使用する。
+      
+          - Pull Request
+          - Issue
+          - ドキュメント
+          - リリースノート
+          - コミットメッセージ
+          - 形式モデルに付随する説明
+          - Docstring
+          - APIの説明文
+          - CLIのヘルプ
+          - 作業報告、検証結果の説明
+      
+          上記以外では使用しない。
+          通常の対話や人間への応答には使用しない。
+          """
+      }
+    }
+    codex {
+      use-same-skills "claude"
+    }
+  }
+}
