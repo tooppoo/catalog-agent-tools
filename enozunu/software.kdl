@@ -14,6 +14,12 @@ enozunu config-version=1 {
         }
       }
 
+      skill "review-request" {
+        local {
+          path "../common/skills/review-request"
+        }
+      }
+
       skill "property-based-testing" {
         local {
           path "../common/skills/property-based-testing"
@@ -100,6 +106,10 @@ enozunu config-version=1 {
 
       use-skills "minimality-review" {
         when "performing a substantive review of software requirements, design, implementation, tests, or documentation, including reviews requested by another agent"
+      }
+
+      use-skills "review-request" {
+        when "preparing to complete a substantive software change or explicitly asked to request a review, except when acting as the reviewer of a delegated review"
       }
 
       use-skills "property-based-testing" {
