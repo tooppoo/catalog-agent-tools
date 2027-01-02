@@ -11,14 +11,14 @@ reviewee "codex" {
 }
 reviewee "claude" {
     reviewer "codex" {
-        model "GPT-6.3 Astra"
+        model "gpt-6.3-astra"
         effort "high"
         skill "minimality-review"
     }
 }
 reviewee "agy" {
     reviewer "codex" {
-        model "GPT-6.3 Astra"
+        model "gpt-6.3-astra"
         effort "high"
         skill "minimality-review"
     }
