@@ -1,0 +1,24 @@
+// Project-independent collaboration Skills; combine with a source of root instructions.
+enozunu config-version=1 {
+  provider {
+    skills {
+      skill "japanese-tech-writing" {
+        gist {
+          id "fd287c3133457c4fd8f5601d34aa817d"
+          revision "8f2d57610a73efc97d743c9b0b0ecb1002e09fa4"
+        }
+      }
+    }
+  }
+
+  consumer {
+    claude {
+      use-skills "japanese-tech-writing" {
+        when "writing Japanese text"
+      }
+    }
+    codex {
+      use-same-skills "claude"
+    }
+  }
+}
